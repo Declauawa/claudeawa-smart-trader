@@ -136,21 +136,21 @@ canvas{width:100%;height:100%;display:block}
 .cn-msg{font-size:12px;min-height:16px;margin-bottom:8px;color:#8fe0c4}
 .cn-msg.err{color:#ff8da1}
 
-/* ===== Arrière-plan doré ===== */
-html{background:#f2c230}
-body{background:linear-gradient(#fff7dc,#f2c230);background-attachment:fixed}
-.ai-bar{border-bottom-color:#e2b13c}
-.ai-bar>b{color:#3b2600}
-.ai-modes button{color:#6b4500}
+/* ===== Arrière-plan blanc ===== */
+html{background:#fff}
+body{background:#fff}
+.ai-bar{border-bottom-color:#e3e6ec}
+.ai-bar>b{color:#111}
+.ai-modes button{color:#555}
 .ai-modes button.on{color:var(--txt)}
-.ai-d{color:#2b1d00;border-color:#b8860b}
-.ai-d small{color:#6b4500}
-.ai-status{color:#5a3d00}
-.ai-pnl.pos{color:#0b6b3a}
-.ai-pnl.neg{color:#b3122e}
-.ai-nav{border-top-color:#e2b13c}
-.ai-nav div{color:#6b4500}
-.ai-nav .on{color:#0b6b3a}
+.ai-d{color:#111;border-color:#c9ced8}
+.ai-d small{color:#555}
+.ai-status{color:#444}
+.ai-pnl.pos{color:#0b7a4a}
+.ai-pnl.neg{color:#c4122e}
+.ai-nav{border-top-color:#e3e6ec}
+.ai-nav div{color:#555}
+.ai-nav .on{color:#0b7a4a}
 </style>
 </head>
 <body>
@@ -416,7 +416,7 @@ $("connBtn").onclick=function(){$("ovConn").classList.add("show")};
 $("xConn").onclick=function(){$("ovConn").classList.remove("show")};
 $("cGo").onclick=connect;$("cOff").onclick=goSim;
 Array.prototype.forEach.call(document.querySelectorAll("input[name=ctype]"),function(r){r.onchange=function(){$("cOkW").style.display=r.value==="real"&&r.checked?"flex":"none"}});
-try{if(window.Telegram&&Telegram.WebApp){Telegram.WebApp.ready();Telegram.WebApp.expand();Telegram.WebApp.setHeaderColor("#0b0f17");Telegram.WebApp.setBackgroundColor("#0b0f17")}}catch(e){}
+try{if(window.Telegram&&Telegram.WebApp){Telegram.WebApp.ready();Telegram.WebApp.expand();Telegram.WebApp.setHeaderColor("#ffffff");Telegram.WebApp.setBackgroundColor("#ffffff")}}catch(e){}
 buildDigits();seed(S.market);sidesHTML();drawChart();drawDigits();
 S.timer=setInterval(tick,1000);window.addEventListener("resize",drawChart);
 })();
