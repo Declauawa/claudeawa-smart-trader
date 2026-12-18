@@ -53,6 +53,13 @@ nav button.active svg{color:#fff}
 nav button.active .eye{fill:#c88a10}
 
 .line{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #f0e0a8}
+
+/* ===== Fenêtre Awa AI ===== */
+#awaOv{display:none;position:fixed;inset:0;z-index:9999;background:#0b0f17;flex-direction:column;padding-top:env(safe-area-inset-top)}
+#awaOv .awabar{display:flex;align-items:center;gap:8px;padding:8px 12px;background:#3a2a08}
+#awaOv .awatab{border:2px solid #b8860b;border-radius:12px;background:#b8860b;color:#fff;font-weight:700;font-size:16px;padding:8px 16px}
+#awaOv .awaclose{margin-left:auto;background:#fffaf0;color:#333;border:0;border-radius:12px;padding:8px 16px;font-size:16px;font-weight:700}
+#awaOv iframe{flex:1;width:100%;border:0}
 </style>
 </head>
 <body>
@@ -133,7 +140,19 @@ nav button.active .eye{fill:#c88a10}
     <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="3" stroke-dasharray="5.2 5.2"/><circle cx="12" cy="12" r="6.5" fill="none" stroke="currentColor" stroke-width="4"/></svg>
     Paramètres
   </button>
+  <button id="navAI" type="button">
+    <svg viewBox="0 0 24 24"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z" fill="currentColor"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z" fill="currentColor"/></svg>
+    AI
+  </button>
 </nav>
+
+<div id="awaOv">
+  <div class="awabar">
+    <button class="awatab" type="button">Awa AI</button>
+    <button class="awaclose" type="button" id="awaClose">✕ Fermer</button>
+  </div>
+  <iframe id="awaFrame" title="Awa AI"></iframe>
+</div>
 
 <script>
 if(window.Telegram&&Telegram.WebApp){Telegram.WebApp.ready();Telegram.WebApp.expand();}
@@ -171,7 +190,7 @@ $('stop').onclick=()=>{
   running=false;clearInterval(timer);
   $('ana').textContent='Robot arrêté';
 };
-document.querySelectorAll('nav button').forEach(b=>{
+document.querySelectorAll('nav button[data-p]').forEach(b=>{
   b.onclick=()=>{
     document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
     document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));
@@ -179,6 +198,15 @@ document.querySelectorAll('nav button').forEach(b=>{
     b.classList.add('active');
   };
 });
+
+/* ===== Onglet AI : ouvre Awa AI (fichier ai.html) ===== */
+$('navAI').onclick=()=>{
+  const f=$('awaFrame');
+  if(!f.getAttribute('src'))f.setAttribute('src','ai.html');
+  $('awaOv').style.display='flex';
+};
+$('awaClose').onclick=()=>{$('awaOv').style.display='none';};
+
 refresh();
 </script>
 </body>
