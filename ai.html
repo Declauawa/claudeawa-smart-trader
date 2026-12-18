@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Awa AI</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{--bg:#0b0f17;--panel:#121826;--line:#1e2738;--txt:#e8ecf4;--mut:#7d889e;--green:#12b886;--red:#ff2d55;--ind:#5b5ef4;--gold:#f5a623;--orange:#ff9500}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh;display:flex;justify-content:center}
+#ai-tab{width:100%;max-width:480px;display:flex;flex-direction:column;min-height:100vh;padding-bottom:env(safe-area-inset-bottom)}
+.ai-bar{display:flex;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px solid var(--line)}
+.ai-bal{background:var(--panel);border-radius:20px;padding:7px 14px;font-weight:600;font-size:14px}
+.ai-demo{margin-left:auto;font-size:11px;color:var(--gold);border:1px solid var(--gold);border-radius:10px;padding:3px 8px}
+.ai-modes{display:flex;gap:6px;padding:8px 12px}
+.ai-modes button{flex:1;background:none;border:0;color:var(--mut);padding:8px;border-radius:8px;font-size:13px}
+.ai-modes button.on{background:var(--panel);color:var(--txt)}
+.ai-chart{position:relative;height:190px;margin:0 12px;background:var(--panel);border-radius:10px;overflow:hidden}
+canvas{width:100%;height:100%;display:block}
+.ai-sym{position:absolute;left:10px;top:8px;font-size:12px;color:var(--mut)}
+.ai-sym b{color:var(--txt);font-size:13px}
+.ai-digits{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;padding:10px 12px}
+.ai-d{text-align:center;font-size:12px;border:1px solid var(--line);border-radius:50%;aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1}
+.ai-d small{font-size:8px;color:var(--mut)}
+.ai-d.hi{border-color:var(--green)} .ai-d.lo{border-color:var(--red)} .ai-d.cur{background:var(--green);color:#041;font-weight:700}
+.ai-row{display:flex;gap:8px;padding:6px 12px;align-items:stretch}
+.ai-stake{flex:1;background:var(--panel);border-radius:10px;padding:8px;text-align:center}
+.ai-stake label{display:block;font-size:10px;color:var(--mut)}
+.ai-stake input{width:100%;background:none;border:0;color:var(--txt);font-size:20px;font-weight:700;text-align:center;outline:none}
+.ai-scan{flex:1;background:#1a1b3a;color:#aab;border:1px solid var(--ind);border-radius:10px;font-size:14px;font-weight:600}
+.ai-set{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:6px 12px}
+.ai-set div{background:var(--panel);border-radius:10px;padding:6px;text-align:center}
+.ai-set label{font-size:10px;font-weight:700}
+.ai-set input{width:100%;background:none;border:0;color:var(--txt);text-align:center;font-size:16px;outline:none}
+.tp label{color:var(--green)} .sl label{color:var(--red)} .mu label{color:var(--gold)}
+.ai-status{display:flex;justify-content:space-between;padding:8px 14px;font-size:12px;color:var(--mut);min-height:34px}
+.ai-pnl.pos{color:var(--green)} .ai-pnl.neg{color:var(--red)}
+.ai-act{display:flex;margin-top:auto}
+.ai-act button{flex:1;border:0;padding:20px 0;font-size:18px;font-weight:700;color:#fff}
+.b-a{background:var(--green)} .b-b{background:var(--red)}
+.ai-act.run button{background:var(--orange)} .ai-act.run .dim{background:#4a1d28;color:#7a4a55}
+.ai-act small{display:block;font-size:11px;font-weight:400;opacity:.8}
+.ai-nav{display:flex;border-top:1px solid var(--line)}
+.ai-nav div{flex:1;text-align:center;padding:12px;font-size:13px;color:var(--mut)} .ai-nav .on{color:var(--green)}
+.ai-ov{position:fixed;inset:0;background:rgba(5,8,14,.8);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;padding:16px;z-index:5}
+.ai-ov.show{display:flex}
+.ai-card{width:100%;max-width:420px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px}
+.ai-card h3{font-size:17px;margin-bottom:10px;display:flex;justify-content:space-between}
+.ai-card h3 button{background:none;border:0;color:var(--mut);font-size:18px}
+.ai-info{background:#0e1422;border-radius:10px;padding:10px;font-size:12px;color:var(--mut);line-height:1.5;margin-bottom:12px}
+.ai-card label.l{font-size:12px;color:var(--mut);display:block;margin:8px 0 4px}
+.ai-card select{width:100%;background:#0e1422;color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:11px;font-size:14px}
+.ai-prog{height:5px;background:#0e1422;border-radius:3px;margin:10px 0 4px;overflow:hidden}
+.ai-prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--ind),#c04bd8);transition:width .15s}
+.ai-line{font-size:12px;color:var(--mut);display:flex;justify-content:space-between}
+.ai-btn{width:100%;border:0;border-radius:10px;padding:13px;font-size:14px;font-weight:600;margin-top:10px;color:#fff;background:var(--ind)}
+.ai-btn.sec{background:#0e1422;border:1px solid var(--ind);color:#aab}
+.ai-btn:disabled{opacity:.4}
+.ai-best{background:#0e1422;border-radius:10px;padding:10px;margin-top:10px}
+.ai-best b{display:block;font-size:14px} .ai-best span{font-size:12px;color:var(--mut)}
+.ai-note{font-size:11px;color:var(--gold);margin-top:10px;line-height:1.4}
+.ai-sum{display:flex;gap:8px;margin:12px 0}
+.ai-sum div{flex:1;background:#0e1422;border-radius:10px;padding:10px;text-align:center;font-size:18px;font-weight:700}
+.ai-sum small{display:block;font-size:10px;color:var(--mut);font-weight:400}
+
+.sc-card{width:100%;max-width:440px;background:#0d1322;border:1px solid #1d2740;border-radius:24px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.sc-head{display:flex;align-items:center;gap:12px;padding:16px 18px;border-bottom:1px solid #1d2740}
+.sc-ico{width:42px;height:42px;border-radius:12px;background:linear-gradient(135deg,#7c4dff,#9b3fe0);display:flex;align-items:center;justify-content:center}
+.sc-head h3{flex:1;font-size:21px;font-weight:700}
+.sc-head button{background:none;border:0;color:#8a95ad;font-size:22px;padding:4px 6px}
+.sc-body{padding:18px}
+.sc-info{background:#151d30;border-radius:14px;padding:15px 16px;font-size:15px;line-height:1.5;color:#8d98b0;margin-bottom:22px}
+.sc-info b{color:#fff}
+.sc-lab{font-size:16px;font-weight:700;margin-bottom:8px}
+#scanMode{width:100%;background:#080d19;color:#fff;border:1px solid #1d2740;border-radius:14px;padding:15px 16px;font-size:18px;font-weight:600;appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%238a95ad' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 16px center}
+.sc-best{background:#080d19;border:1px solid #1d2740;border-radius:14px;padding:14px 16px}
+.sc-best b{display:block;font-size:18px}
+.sc-best span{font-size:15px;color:#8d98b0}
+.sc-best em{font-style:normal;color:#6b6ff7;font-weight:700}
+.sc-prog{display:flex;justify-content:space-between;margin-top:18px;font-size:17px;font-weight:700}
+.sc-prog span:last-child{color:#8d98b0}
+.sc-bar{height:10px;background:#18203a;border-radius:5px;margin:10px 0 14px;overflow:hidden}
+.sc-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#5b5ef4,#ec3b8a);border-radius:5px;transition:width .2s}
+.sc-ok{display:flex;align-items:center;gap:10px;background:#0a2a26;border:1px solid #14604d;border-radius:14px;padding:12px 14px;font-size:16px;color:#8fe0c4;margin-bottom:16px}
+.sc-ok b{color:#12d49c}
+.sc-go{width:100%;display:flex;align-items:center;justify-content:center;gap:10px;border:0;border-radius:16px;padding:18px 10px;font-size:17px;font-weight:700;color:#fff;background:linear-gradient(90deg,#5b5ef4,#2f86ff);margin-top:6px}
+.sc-go:disabled{opacity:.7}
+.sc-load{width:100%;border:1px solid #2e3a66;background:#10172b;color:#7f87ff;border-radius:16px;padding:17px 10px;font-size:17px;font-weight:700;margin-top:12px}
+.sc-load:disabled{color:#4c5673;border-color:#1d2740;background:#0d1322}
+.sc-note{font-size:11px;color:#a9894a;margin-top:12px;line-height:1.4;text-align:center}
+
+/* version compacte */
+.sc-card{max-width:340px;border-radius:18px}
+.sc-head{padding:11px 13px;gap:9px}
+.sc-ico{width:32px;height:32px;border-radius:9px}
+.sc-ico svg{width:17px;height:17px}
+.sc-head h3{font-size:16px}
+.sc-head button{font-size:17px}
+.sc-body{padding:13px}
+.sc-info{padding:10px 12px;font-size:12px;border-radius:11px;margin-bottom:14px}
+.sc-lab{font-size:13px;margin-bottom:6px}
+#scanMode{padding:10px 12px;font-size:14px;border-radius:11px}
+.sc-best{padding:9px 12px;border-radius:11px}
+.sc-best b{font-size:14px}
+.sc-best span{font-size:12px}
+.sc-prog{margin-top:12px;font-size:13px}
+.sc-bar{height:7px;margin:7px 0 10px}
+.sc-ok{padding:8px 11px;font-size:12px;border-radius:11px;margin-bottom:11px;gap:8px}
+.sc-ok svg{width:17px;height:17px}
+.sc-go{padding:12px 8px;font-size:13px;border-radius:12px;gap:7px}
+.sc-go svg{width:16px;height:16px}
+.sc-load{padding:11px 8px;font-size:13px;border-radius:12px;margin-top:8px}
+.sc-note{font-size:10px;margin-top:9px}
+
+/* boutons et réglages compacts */
+.ai-act button{padding:11px 0;font-size:14px}
+.ai-act small{font-size:9px}
+.ai-scan{font-size:12px;padding:6px}
+.ai-row{padding:4px 12px;gap:6px}
+.ai-stake{padding:5px 6px;border-radius:8px}
+.ai-stake label{font-size:8px}
+.ai-stake input{font-size:15px}
+.ai-set{gap:6px;padding:4px 12px}
+.ai-set div{padding:4px;border-radius:8px}
+.ai-set label{font-size:8px}
+.ai-set input{font-size:13px}
+.ai-status{padding:5px 14px;min-height:26px;font-size:11px}
+
+.ai-demo{background:none;font-family:inherit;cursor:pointer}
+.ai-demo.real{color:#ff4d6d;border-color:#ff4d6d}
+.ai-demo.demoon{color:#12b886;border-color:#12b886}
+.cn-in{width:100%;background:#080d19;color:#fff;border:1px solid #1d2740;border-radius:11px;padding:10px 12px;font-size:14px;margin-bottom:10px;outline:none}
+.cn-type{display:flex;gap:14px;font-size:13px;margin:4px 0 10px}
+.cn-ok{display:flex;gap:8px;font-size:12px;color:#ff8da1;margin-bottom:10px;line-height:1.4}
+.cn-msg{font-size:12px;min-height:16px;margin-bottom:8px;color:#8fe0c4}
+.cn-msg.err{color:#ff8da1}
+</style>
+</head>
+<body>
+<div id="ai-tab">
+  <div class="ai-bar"><b style="font-size:16px">Awa AI</b><div class="ai-bal" id="bal">$10 000.00</div><button class="ai-demo" id="connBtn"><span id="modeTxt">Simulation</span> ⚙</button></div>
+  <div class="ai-modes"><button data-m="eo" class="on">Pair / Impair</button><button data-m="ou">Over / Under</button></div>
+  <div class="ai-chart"><div class="ai-sym"><b id="sym">Indice de volatilité 50</b> <span id="px"></span></div><canvas id="cv"></canvas></div>
+  <div class="ai-digits" id="digits"></div>
+  <div class="ai-row">
+    <div class="ai-stake"><label>MISE ($)</label><input id="stake" type="number" min="1" step="1" value="1" inputmode="decimal"></div>
+    <button class="ai-scan" id="scanBtn">✦ AI Scanner</button>
+  </div>
+  <div class="ai-set">
+    <div class="tp"><label>TAKE PROFIT</label><input id="tp" type="number" value="3" inputmode="decimal"></div>
+    <div class="sl"><label>STOP LOSS</label><input id="sl" type="number" value="10" inputmode="decimal"></div>
+    <div class="mu"><label>MULTIPLICATEUR</label><input id="mu" type="number" value="2" step="0.5" inputmode="decimal"></div>
+  </div>
+  <div class="ai-status"><span id="st">Choisis un côté ou lance le scanner.</span><span class="ai-pnl" id="pnl"></span></div>
+  <div class="ai-act" id="act"></div>
+  <div class="ai-nav"><div class="on">Trade</div><div>Positions</div></div>
+</div>
+
+<div class="ai-ov" id="ovConn"><div class="sc-card">
+  <div class="sc-head"><h3>Connexion Deriv</h3><button id="xConn" aria-label="Fermer">✕</button></div>
+  <div class="sc-body">
+    <div class="sc-lab">App ID</div><input class="cn-in" id="cApp" inputmode="numeric" autocomplete="off" placeholder="ID de ton application">
+    <div class="sc-lab">Token (PAT)</div><input class="cn-in" id="cTok" type="password" autocomplete="off" placeholder="Personal Access Token">
+    <div class="sc-lab">ID du compte (facultatif)</div><input class="cn-in" id="cAcc" autocomplete="off" placeholder="Laisse vide pour choisir automatiquement">
+    <div class="cn-type"><label><input type="radio" name="ctype" value="demo" checked> Compte démo</label><label><input type="radio" name="ctype" value="real"> Compte réel</label></div>
+    <label class="cn-ok" id="cOkW" style="display:none"><input type="checkbox" id="cOk"> Je comprends que le robot utilisera de l'argent réel et que je peux tout perdre.</label>
+    <div class="cn-msg" id="cMsg"></div>
+    <button class="sc-go" id="cGo">Connecter</button>
+    <button class="sc-load" id="cOff" style="display:none">Déconnecter (retour simulation)</button>
+    <div class="sc-note">Le token reste uniquement en mémoire dans cette page : il n'est ni enregistré ni envoyé ailleurs qu'à Deriv. Crée-le avec le droit « Trade » seulement, jamais « Paiement/Retrait ». Commence toujours par le compte démo.</div>
+  </div>
+</div></div>
+
+<div class="ai-ov" id="ovScan"><div class="sc-card">
+  <div class="sc-head"><span class="sc-ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg></span><h3>Scanner d'entrée</h3><button id="xScan" aria-label="Fermer">✕</button></div>
+  <div class="sc-body">
+    <div class="sc-info" id="scInfo">Choisissez la catégorie de marché que vous souhaitez analyser. L'analyse approfondie explore chaque indice <b>de volatilité</b> / <b>synthétique</b> et identifie le meilleur point d'entrée en fonction des tendances historiques.</div>
+    <div class="sc-lab">Marché</div>
+    <select id="scanMode"><option value="eo">Pair / Impair</option><option value="ou">Over 4 / Under 5</option></select>
+    <div id="scBestWrap" style="display:none"><div class="sc-lab" style="margin-top:18px">Meilleure correspondance</div>
+      <div class="sc-best"><b id="scBestName"></b><span id="scBestSub"></span></div></div>
+    <div class="sc-prog"><span id="pgTxt">Prêt à être scanné</span><span id="pgN">0 / 13</span></div>
+    <div class="sc-bar"><i id="pg"></i></div>
+    <div class="sc-ok" id="scOk" style="display:none"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#12b886" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16 9.5"/></svg><span id="scOkTxt"></span></div>
+    <button class="sc-go" id="goScan"></button>
+    <button class="sc-load" id="loadBtn" disabled>Charger le robot de scan profond</button>
+    <div class="sc-note">Résultat historique sur des ticks aléatoires : l'écart observé ne permet pas de prédire le prochain chiffre. Mode démo.</div>
+  </div>
+</div></div>
+
+<div class="ai-ov" id="ovEnd"><div class="ai-card" style="text-align:center">
+  <h3 id="endT" style="justify-content:center"></h3>
+  <div id="endV" style="font-size:30px;font-weight:700"></div>
+  <div class="ai-sum"><div id="eN"><small>Trades</small></div><div id="eW"><small>V / D</small></div><div id="eR"><small>Réussite</small></div></div>
+  <button class="ai-btn" style="background:var(--green)" id="cont">Continuer</button>
+</div></div>
+
+<script>
+(function(){
+var MARKETS=["Indice de volatilité 10", "Indice de volatilité 25", "Indice de volatilité 50", "Indice de volatilité 75", "Indice de volatilité 100", "Indice de volatilité 10 (1s)", "Indice de volatilité 15 (1s)", "Indice de volatilité 25 (1s)", "Indice de volatilité 30 (1s)", "Indice de volatilité 50 (1s)", "Indice de volatilité 75 (1s)", "Indice de volatilité 90 (1s)", "Indice de volatilité 100 (1s)"];
+var SIDES={eo:[{k:"Even",n:"Pair",f:function(d){return d%2===0}},{k:"Odd",n:"Impair",f:function(d){return d%2===1}}],
+           ou:[{k:"Over",n:"Over 4",f:function(d){return d>4}},{k:"Under",n:"Under 5",f:function(d){return d<5}}]};
+var PAYOUT=1.95;
+var S={mode:"eo",market:2,balance:10000,prices:[],digits:[],running:false,side:0,stake:1,cur:1,pnl:0,trades:0,wins:0,loss:0,timer:null,scanSide:null};
+var $=function(i){return document.getElementById(i)};
+var cv=$("cv"),ctx=cv.getContext("2d");
+
+function vol(i){var m=MARKETS[i].match(/\d+/);return +m[0]}
+function nextPrice(p,i){return Math.max(1,p+(Math.random()-0.5)*vol(i)*0.06)}
+function lastDigit(p){return Math.round(p*100)%10}
+function seed(i){S.prices=[];S.digits=[];var p=1000+Math.random()*5000;for(var k=0;k<80;k++){p=nextPrice(p,i);S.prices.push(p);S.digits.push(lastDigit(p))}}
+function money(v){return (v<0?"-":"")+"$"+Math.abs(v).toFixed(2)}
+
+function buildDigits(){var h="";for(var i=0;i<10;i++)h+='<div class="ai-d" id="d'+i+'">'+i+'<small id="dp'+i+'">0%</small></div>';$("digits").innerHTML=h}
+function drawDigits(){var c=Array(10).fill(0),n=S.digits.length,mx=0,mn=1e9;
+  S.digits.forEach(function(d){c[d]++});
+  c.forEach(function(v){mx=Math.max(mx,v);mn=Math.min(mn,v)});
+  for(var i=0;i<10;i++){var e=$("d"+i);e.className="ai-d"+(c[i]===mx?" hi":"")+(c[i]===mn?" lo":"")+(i===S.digits[n-1]?" cur":"");$("dp"+i).textContent=(c[i]/n*100).toFixed(1)+"%"}}
+function drawChart(){var w=cv.clientWidth,h=cv.clientHeight,r=window.devicePixelRatio||1;
+  if(cv.width!==w*r){cv.width=w*r;cv.height=h*r}
+  ctx.setTransform(r,0,0,r,0,0);ctx.clearRect(0,0,w,h);
+  var d=S.prices.slice(-60),mn=Math.min.apply(0,d),mx=Math.max.apply(0,d),pad=24,rg=(mx-mn)||1;
+  var x=function(i){return i/(d.length-1)*(w-50)},y=function(v){return pad+(1-(v-mn)/rg)*(h-pad*2)};
+  var g=ctx.createLinearGradient(0,0,0,h);g.addColorStop(0,"rgba(255,255,255,.12)");g.addColorStop(1,"rgba(255,255,255,0)");
+  ctx.beginPath();d.forEach(function(v,i){i?ctx.lineTo(x(i),y(v)):ctx.moveTo(x(i),y(v))});
+  ctx.strokeStyle="#fff";ctx.lineWidth=1.6;ctx.stroke();
+  ctx.lineTo(x(d.length-1),h);ctx.lineTo(0,h);ctx.fillStyle=g;ctx.fill();
+  var ly=y(d[d.length-1]);ctx.beginPath();ctx.arc(x(d.length-1),ly,3.5,0,7);ctx.fillStyle="#fff";ctx.fill();
+  $("px").textContent=d[d.length-1].toFixed(2)}
+
+function sidesHTML(){var s=SIDES[S.mode],b="";
+  if(S.running){b='<button class="b-stop" id="stopBtn">■ STOP</button><button class="dim" disabled>'+s[S.side].n+'<small>Robot actif</small></button>'}
+  else{b='<button class="b-a" data-s="0">'+s[0].n+'<small>$'+(S.stake*PAYOUT).toFixed(2)+'</small></button><button class="b-b" data-s="1">'+s[1].n+'<small>$'+(S.stake*PAYOUT).toFixed(2)+'</small></button>'}
+  $("act").className="ai-act"+(S.running?" run":"");$("act").innerHTML=b;
+  Array.prototype.forEach.call($("act").querySelectorAll("[data-s]"),function(el){el.onclick=function(){start(+el.dataset.s)}});
+  var sb=$("stopBtn");if(sb)sb.onclick=function(){stop("Robot arrêté")}}
+function showPnl(){var e=$("pnl");e.textContent=money(S.pnl);e.className="ai-pnl "+(S.pnl>0?"pos":S.pnl<0?"neg":"")}
+
+function tick(){
+  if(S.live)return;
+  var p=nextPrice(S.prices[S.prices.length-1],S.market),d=lastDigit(p);
+  S.prices.push(p);S.digits.push(d);if(S.prices.length>300){S.prices.shift();S.digits.shift()}
+  if(S.running&&S.pending){ // résolution du trade placé au tick précédent
+    var win=SIDES[S.mode][S.side].f(d),stake=S.cur;S.trades++;
+    if(win){S.pnl+=stake*(PAYOUT-1);S.balance+=stake*(PAYOUT-1);S.wins++;S.cur=S.stake}
+    else{S.pnl-=stake;S.balance-=stake;S.loss++;S.cur=+(stake*S.mult).toFixed(2)}
+    $("bal").textContent=money(S.balance).replace(/\B(?=(\d{3})+\.)/g," ");
+    showPnl();S.pending=false;
+    $("st").textContent="Robot · "+S.trades+" trades · "+S.wins+"V/"+S.loss+"D";
+    if(S.pnl>=S.tp)return finish(true);
+    if(S.pnl<=-S.sl)return finish(false);
+    if(S.cur>S.balance)return stop("Solde insuffisant");
+  }
+  if(S.running){S.pending=true}
+  drawChart();drawDigits()}
+
+function start(side){if(S.live)return startLive(side);S.side=side;S.stake=Math.max(1,+$("stake").value||1);S.tp=+$("tp").value||3;S.sl=+$("sl").value||10;S.mult=Math.max(1,+$("mu").value||2);
+  S.cur=S.stake;S.pnl=0;S.trades=0;S.wins=0;S.loss=0;S.running=true;S.pending=true;showPnl();$("st").textContent="Robot démarré…";sidesHTML()}
+function stop(msg){S.running=false;S.pending=false;$("st").textContent=msg;sidesHTML()}
+function finish(ok){var t=S.trades,w=S.wins;stop(ok?"Objectif atteint":"Stop loss atteint");
+  $("endT").textContent=ok?"Take profit atteint":"Stop loss atteint";
+  $("endV").textContent=(S.pnl>=0?"+":"")+S.pnl.toFixed(2)+" USD";$("endV").style.color=ok?"var(--green)":"var(--red)";
+  $("eN").innerHTML=t+"<small>Trades</small>";$("eW").innerHTML=w+"/"+(t-w)+"<small>V / D</small>";$("eR").innerHTML=Math.round(w/t*100)+"%<small>Réussite</small>";
+  $("ovEnd").classList.add("show")}
+
+/* Scanner : statistiques sur 300 ticks simulés par indice */
+function share(i,mode){var p=1000+Math.random()*5000,a=0,n=300,f=SIDES[mode][0].f;
+  for(var k=0;k<n;k++){p=nextPrice(p,i);if(f(lastDigit(p)))a++}
+  return a/n}
+var scanning=false,best=null;
+var ICO_S='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>';
+var ICO_R='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14-4M4 4v4h4M4 13a8 8 0 0 0 14 4M20 20v-4h-4"/></svg>';
+function fr(n,d){return n.toFixed(d).replace(".",",")}
+function scanIdle(){best=null;$("scInfo").style.display="block";$("scBestWrap").style.display="none";$("scOk").style.display="none";
+  $("pgTxt").textContent="Prêt à être scanné";$("pgN").textContent="0 / 13";$("pg").style.width="0";
+  $("goScan").disabled=false;$("goScan").innerHTML=ICO_S+" Analyse approfondie du meilleur marché";
+  $("loadBtn").disabled=true;$("loadBtn").textContent="Charger le robot de scan profond"}
+$("goScan").onclick=function(){if(scanning)return;scanning=true;var mode=$("scanMode").value,i=0;best=null;
+  $("scBestWrap").style.display="none";$("scOk").style.display="none";$("loadBtn").disabled=true;$("loadBtn").textContent="Charger le robot de scan profond";
+  $("goScan").disabled=true;$("goScan").innerHTML="Analyse en cours…";$("pg").style.width="0";
+  (function step(){
+    if(i>=13){scanning=false;var sd=SIDES[mode][best.s];
+      $("scInfo").style.display="none";$("scBestWrap").style.display="block";
+      $("scBestName").textContent=MARKETS[best.i];
+      $("scBestSub").innerHTML=(mode==="eo"?"Pair / Impair":"Over / Under")+" · <em>"+sd.n+"</em>";
+      $("pgTxt").textContent=MARKETS[12];$("pgN").textContent="13 / 13";
+      $("scOkTxt").innerHTML="<b>Écart observé "+fr(best.dev*100,2)+" pts</b> · meilleur échantillon trouvé";$("scOk").style.display="flex";
+      $("goScan").disabled=false;$("goScan").innerHTML=ICO_R+" Nouvelle analyse";
+      $("loadBtn").disabled=false;$("loadBtn").textContent="Charger l'"+MARKETS[best.i].toLowerCase();return}
+    $("pgTxt").textContent=MARKETS[i];$("pgN").textContent=(i+1)+" / 13";$("pg").style.width=((i+1)/13*100)+"%";
+    getShare(i,mode,function(sh){var dev=Math.abs(sh-.5);
+    if(!best||dev>best.dev)best={i:i,sh:sh>=.5?sh:1-sh,s:sh>=.5?0:1,dev:dev,mode:mode};
+    i++;setTimeout(step,S.live?60:260)})})()};
+$("loadBtn").onclick=function(){if(!best)return;S.market=best.i;S.mode=best.mode;S.scanSide=best.s;if(S.live)liveSymbol();else seed(S.market);$("sym").textContent=MARKETS[S.market];
+  setMode(S.mode);$("ovScan").classList.remove("show");
+  $("st").textContent=MARKETS[S.market]+" chargé · côté suggéré : "+SIDES[S.mode][best.s].n+" (statistique, non prédictif)";
+  drawChart();drawDigits()};
+$("scanBtn").onclick=function(){if(S.running)return;$("scanMode").value=S.mode;scanIdle();$("ovScan").classList.add("show")};
+$("xScan").onclick=function(){if(!scanning)$("ovScan").classList.remove("show")};
+$("cont").onclick=function(){$("ovEnd").classList.remove("show");S.pnl=0;showPnl()};
+
+function setMode(m){S.mode=m;Array.prototype.forEach.call(document.querySelectorAll(".ai-modes button"),function(b){b.classList.toggle("on",b.dataset.m===m)});sidesHTML()}
+Array.prototype.forEach.call(document.querySelectorAll(".ai-modes button"),function(b){b.onclick=function(){if(!S.running)setMode(b.dataset.m)}});
+$("stake").oninput=function(){S.stake=Math.max(1,+$("stake").value||1);if(!S.running)sidesHTML()};
+
+
+/* ===== Connexion Deriv (API officielle, WebSocket authentifié par OTP) ===== */
+var API="https://api.derivws.com",TOK="",SYMS=["R_10","R_25","R_50","R_75","R_100","1HZ10V","1HZ15V","1HZ25V","1HZ30V","1HZ50V","1HZ75V","1HZ90V","1HZ100V"];
+var L={ws:null,type:"demo",acc:"",cur:"USD",rid:1,reqs:{},open:null,busy:false,onProp:null,onBuy:null};
+function errTxt(j){return (j&&j.errors&&j.errors[0]&&j.errors[0].message)||"refusé par Deriv"}
+function cmsg(t,err){var e=$("cMsg");e.textContent=t;e.className="cn-msg"+(err?" err":"")}
+function send(o,cb){if(!L.ws||L.ws.readyState!==1)return false;var id=L.rid++;o.req_id=id;if(cb)L.reqs[id]=cb;L.ws.send(JSON.stringify(o));return true}
+function digitOf(q,pip){return +(+q).toFixed(pip||2).slice(-1)}
+function getShare(i,mode,cb){
+  if(!S.live)return cb(share(i,mode));
+  send({ticks_history:SYMS[i],count:300,end:"latest",style:"ticks"},function(m){
+    if(m.error||!m.history)return cb(.5);
+    var pip=m.pip_size||2,f=SIDES[mode][0].f,a=0,pr=m.history.prices;
+    pr.forEach(function(q){if(f(digitOf(q,pip)))a++});cb(a/pr.length)})}
+function liveSymbol(){
+  send({forget_all:"ticks"});
+  send({ticks_history:SYMS[S.market],count:80,end:"latest",style:"ticks"},function(m){
+    if(m.history){var pip=m.pip_size||2;S.prices=m.history.prices.map(Number);S.digits=S.prices.map(function(q){return digitOf(q,pip)});drawChart();drawDigits()}
+    send({ticks:SYMS[S.market],subscribe:1})})}
+function onMsg(ev){var m;try{m=JSON.parse(ev.data)}catch(e){return}
+  if(m.req_id&&L.reqs[m.req_id]&&m.msg_type==="history"){var cb=L.reqs[m.req_id];delete L.reqs[m.req_id];return cb(m)}
+  if(m.req_id&&L.reqs[m.req_id]&&m.error){var c2=L.reqs[m.req_id];delete L.reqs[m.req_id];return c2(m)}
+  switch(m.msg_type){
+    case"tick":if(m.tick&&m.tick.symbol===SYMS[S.market]){var q=+m.tick.quote;S.prices.push(q);S.digits.push(digitOf(q,m.tick.pip_size));if(S.prices.length>300){S.prices.shift();S.digits.shift()}drawChart();drawDigits()}break;
+    case"balance":if(m.balance){L.cur=m.balance.currency||L.cur;$("bal").textContent=(+m.balance.balance).toFixed(2)+" "+L.cur}break;
+    case"proposal":if(L.onProp){var f=L.onProp;L.onProp=null;f(m)}break;
+    case"buy":if(L.onBuy){var g=L.onBuy;L.onBuy=null;g(m)}break;
+    case"proposal_open_contract":liveContract(m);break}
+  if(m.error&&!L.onProp&&!L.onBuy&&m.msg_type!=="history")$("st").textContent="Erreur : "+(m.error.message||m.error.code)}
+function liveFail(t){L.busy=false;L.open=null;L.onProp=null;L.onBuy=null;stop("Erreur : "+t)}
+function startLive(side){
+  if(L.type==="real"&&!confirm("COMPTE RÉEL : le robot va placer de vrais trades avec de l'argent réel. Continuer ?"))return;
+  S.side=side;S.stake=Math.max(1,+$("stake").value||1);S.tp=+$("tp").value||3;S.sl=+$("sl").value||10;S.mult=Math.max(1,+$("mu").value||2);
+  S.cur=S.stake;S.pnl=0;S.trades=0;S.wins=0;S.loss=0;S.running=true;S.pending=false;showPnl();$("st").textContent="Robot live démarré…";sidesHTML();liveCycle()}
+function liveCycle(){
+  if(!S.running||L.busy)return;
+  if(S.pnl-S.cur<-S.sl){return stop("Arrêt : la prochaine mise dépasserait le stop loss")}
+  L.busy=true;
+  var t=SIDES[S.mode][S.side].k,ct={Even:"DIGITEVEN",Odd:"DIGITODD",Over:"DIGITOVER",Under:"DIGITUNDER"}[t];
+  var req={proposal:1,amount:+S.cur.toFixed(2),basis:"stake",contract_type:ct,currency:L.cur,duration:1,duration_unit:"t",underlying_symbol:SYMS[S.market]};
+  if(t==="Over")req.barrier="4";if(t==="Under")req.barrier="5";
+  L.onProp=function(m){if(m.error)return liveFail(m.error.message);
+    L.onBuy=function(b){if(b.error)return liveFail(b.error.message);L.open=b.buy.contract_id;send({proposal_open_contract:1,contract_id:L.open,subscribe:1})};
+    if(!send({buy:m.proposal.id,price:+S.cur.toFixed(2)}))liveFail("connexion perdue")};
+  if(!send(req))liveFail("connexion perdue")}
+function liveContract(m){var c=m.proposal_open_contract;if(!c||c.contract_id!==L.open||!c.is_sold)return;
+  if(m.subscription&&m.subscription.id)send({forget:m.subscription.id});
+  var pr=+c.profit;L.open=null;L.busy=false;S.trades++;S.pnl+=pr;
+  if(pr>0){S.wins++;S.cur=S.stake}else{S.loss++;S.cur=+(S.cur*S.mult).toFixed(2)}
+  showPnl();$("st").textContent="Robot live · "+S.trades+" trades · "+S.wins+"V/"+S.loss+"D";
+  if(!S.running)return;
+  if(S.pnl>=S.tp)return finish(true);
+  if(S.pnl<=-S.sl)return finish(false);
+  setTimeout(liveCycle,300)}
+function setBadge(){var b=$("connBtn");b.className="ai-demo"+(S.live?(L.type==="real"?" real":" demoon"):"");
+  $("modeTxt").textContent=S.live?(L.type==="real"?"RÉEL · ":"DÉMO · ")+L.acc:"Simulation"}
+function goSim(){try{if(L.ws)L.ws.close()}catch(e){}L.ws=null;L.busy=false;L.open=null;TOK="";
+  var was=S.live;S.live=false;if(S.running)stop("Déconnecté");S.balance=10000;$("bal").textContent="$10 000.00";seed(S.market);drawChart();drawDigits();setBadge();
+  $("cOff").style.display="none";$("cGo").style.display="block";if(was)cmsg("Déconnecté : retour en simulation.")}
+async function connect(){
+  var app=$("cApp").value.trim(),tok=$("cTok").value.trim(),acc=$("cAcc").value.trim(),type=document.querySelector("input[name=ctype]:checked").value;
+  if(!app||!tok)return cmsg("Renseigne l'App ID et le token.",true);
+  if(type==="real"&&!$("cOk").checked)return cmsg("Coche la confirmation pour utiliser un compte réel.",true);
+  $("cGo").disabled=true;cmsg("Connexion…");
+  var H={"Authorization":"Bearer "+tok,"Deriv-App-ID":app,"Content-Type":"application/json"};
+  try{
+    if(!acc){var r=await fetch(API+"/trading/v1/options/accounts",{headers:H});var j=await r.json();
+      if(!r.ok)throw new Error("liste des comptes refusée ("+r.status+") : "+errTxt(j));
+      var list=Array.isArray(j.data)?j.data:((j.data&&j.data.accounts)||j.accounts||[]);
+      var idOf=function(x){return x.account_id||x.loginid||x.id||""};
+      var isReal=function(x){return /real/i.test(x.account_type||"")||/^(CR|MF|MLT|MX|ROT)/i.test(idOf(x))};
+      var isDemo=function(x){return /demo|virtual/i.test(x.account_type||"")||/^(VRT|DOT)/i.test(idOf(x))};
+      var a=list.filter(type==="demo"?isDemo:isReal)[0];
+      acc=a&&idOf(a);if(!acc)throw new Error("aucun compte "+(type==="demo"?"démo":"réel")+" trouvé : saisis l'ID du compte à la main")}
+    var o=await fetch(API+"/trading/v1/options/accounts/"+encodeURIComponent(acc)+"/otp",{method:"POST",headers:H});
+    var oj=await o.json();
+    if(!o.ok)throw new Error("OTP refusé ("+o.status+") : "+errTxt(oj));
+    var url=oj.data&&oj.data.url;if(!url)throw new Error("pas d'URL WebSocket reçue");
+    var estDemo=url.indexOf("/ws/demo")>=0;
+    if((type==="demo")!==estDemo)throw new Error("ce compte ne correspond pas au mode "+(type==="demo"?"démo":"réel")+" : connexion annulée par sécurité");
+    var ws=new WebSocket(url);
+    ws.onopen=function(){L.ws=ws;L.acc=acc;L.type=type;TOK=tok;S.live=true;
+      $("cTok").value="";if(S.running)stop("");
+      send({balance:1,subscribe:1});liveSymbol();setBadge();
+      $("cGo").style.display="none";$("cOff").style.display="block";$("cGo").disabled=false;
+      cmsg("Connecté au compte "+(type==="real"?"réel ":"démo ")+acc+".");setTimeout(function(){$("ovConn").classList.remove("show")},900)};
+    ws.onmessage=onMsg;
+    ws.onerror=function(){cmsg("Erreur de connexion WebSocket.",true)};
+    ws.onclose=function(){if(S.live){goSim();cmsg("Connexion perdue : retour en simulation.",true)}}
+  }catch(e){cmsg("Échec : "+e.message+". (Si le message parle de CORS, l'API bloque les appels depuis le navigateur.)",true);$("cGo").disabled=false}}
+try{var _c=JSON.parse(localStorage.getItem("dash_demo")||localStorage.getItem("pai_cred")||"null");
+  if(_c&&_c.t&&_c.a){$("cTok").value=_c.t;$("cApp").value=_c.a}}catch(e){}
+$("connBtn").onclick=function(){$("ovConn").classList.add("show")};
+$("xConn").onclick=function(){$("ovConn").classList.remove("show")};
+$("cGo").onclick=connect;$("cOff").onclick=goSim;
+Array.prototype.forEach.call(document.querySelectorAll("input[name=ctype]"),function(r){r.onchange=function(){$("cOkW").style.display=r.value==="real"&&r.checked?"flex":"none"}});
+try{if(window.Telegram&&Telegram.WebApp){Telegram.WebApp.ready();Telegram.WebApp.expand();Telegram.WebApp.setHeaderColor("#0b0f17");Telegram.WebApp.setBackgroundColor("#0b0f17")}}catch(e){}
+buildDigits();seed(S.market);sidesHTML();drawChart();drawDigits();
+S.timer=setInterval(tick,1000);window.addEventListener("resize",drawChart);
+})();
+</script>
+</body>
+</html>
