@@ -184,7 +184,7 @@ body{background:#fff}
     <div class="cn-msg" id="cMsg"></div>
     <button class="sc-go" id="cGo">Connecter</button>
     <button class="sc-load" id="cOff" style="display:none">Déconnecter (retour simulation)</button>
-    <div class="sc-note">Le token reste uniquement en mémoire dans cette page : il n'est ni enregistré ni envoyé ailleurs qu'à Deriv. Crée-le avec le droit « Trade » seulement, jamais « Paiement/Retrait ». Commence toujours par le compte démo.</div>
+    <div class="sc-note">Compte démo : le token est mémorisé sur ce téléphone, donc la connexion se fait toute seule les jours suivants (même réglage dans l'application et dans Pro AI). Compte réel : jamais mémorisé, à saisir à chaque fois. Crée le token avec le droit « Trade » seulement, jamais « Paiement/Retrait ».</div>
   </div>
 </div></div>
 
@@ -379,10 +379,13 @@ function setBadge(){var b=$("connBtn");b.className="ai-demo"+(S.live?(L.type==="
 function goSim(){try{if(L.ws)L.ws.close()}catch(e){}L.ws=null;L.busy=false;L.open=null;TOK="";
   var was=S.live;S.live=false;if(S.running)stop("Déconnecté");S.balance=10000;$("bal").textContent="$10 000.00";seed(S.market);drawChart();drawDigits();setBadge();
   $("cOff").style.display="none";$("cGo").style.display="block";if(was)cmsg("Déconnecté : retour en simulation.")}
+var connecting=false;
 async function connect(){
+  if(S.live||connecting)return;
   var app=$("cApp").value.trim(),tok=$("cTok").value.trim(),acc=$("cAcc").value.trim(),type=document.querySelector("input[name=ctype]:checked").value;
   if(!app||!tok)return cmsg("Renseigne l'App ID et le token.",true);
   if(type==="real"&&!$("cOk").checked)return cmsg("Coche la confirmation pour utiliser un compte réel.",true);
+  connecting=true;
   $("cGo").disabled=true;cmsg("Connexion…");
   var H={"Authorization":"Bearer "+tok,"Deriv-App-ID":app,"Content-Type":"application/json"};
   try{
@@ -401,15 +404,20 @@ async function connect(){
     var estDemo=url.indexOf("/ws/demo")>=0;
     if((type==="demo")!==estDemo)throw new Error("ce compte ne correspond pas au mode "+(type==="demo"?"démo":"réel")+" : connexion annulée par sécurité");
     var ws=new WebSocket(url);
-    ws.onopen=function(){L.ws=ws;L.acc=acc;L.type=type;TOK=tok;S.live=true;
-      $("cTok").value="";if(S.running)stop("");
+    ws.onopen=function(){L.ws=ws;L.acc=acc;L.type=type;TOK=tok;S.live=true;connecting=false;
+      /* Compte démo : on mémorise une seule fois (clé partagée avec l'application et Pro AI) */
+      if(type==="demo"){try{var v=JSON.stringify({t:tok,a:app});localStorage.setItem("dash_demo",v);localStorage.setItem("pai_cred",v)}catch(e){}}
+      if(S.running)stop("");
       send({balance:1,subscribe:1});liveSymbol();setBadge();
       $("cGo").style.display="none";$("cOff").style.display="block";$("cGo").disabled=false;
+      $("st").textContent="Connecté au compte "+(type==="real"?"réel ":"démo ")+acc+".";
       cmsg("Connecté au compte "+(type==="real"?"réel ":"démo ")+acc+".");setTimeout(function(){$("ovConn").classList.remove("show")},900)};
     ws.onmessage=onMsg;
-    ws.onerror=function(){cmsg("Erreur de connexion WebSocket.",true)};
+    ws.onerror=function(){connecting=false;$("cGo").disabled=false;cmsg("Erreur de connexion WebSocket.",true)};
     ws.onclose=function(){if(S.live){goSim();cmsg("Connexion perdue : retour en simulation.",true)}}
-  }catch(e){cmsg("Échec : "+e.message+". (Si le message parle de CORS, l'API bloque les appels depuis le navigateur.)",true);$("cGo").disabled=false}}
+  }catch(e){connecting=false;$("st").textContent="Connexion automatique échouée : "+e.message;cmsg("Échec : "+e.message+". (Si le message parle de CORS, l'API bloque les appels depuis le navigateur.)",true);$("cGo").disabled=false}}
+
+/* Lecture des identifiants partagés (clé commune avec l'application et Pro AI) */
 try{var _c=JSON.parse(localStorage.getItem("dash_demo")||localStorage.getItem("pai_cred")||"null");
   if(_c&&_c.t&&_c.a){$("cTok").value=_c.t;$("cApp").value=_c.a}}catch(e){}
 $("connBtn").onclick=function(){$("ovConn").classList.add("show")};
@@ -419,6 +427,14 @@ Array.prototype.forEach.call(document.querySelectorAll("input[name=ctype]"),func
 try{if(window.Telegram&&Telegram.WebApp){Telegram.WebApp.ready();Telegram.WebApp.expand();Telegram.WebApp.setHeaderColor("#ffffff");Telegram.WebApp.setBackgroundColor("#ffffff")}}catch(e){}
 buildDigits();seed(S.market);sidesHTML();drawChart();drawDigits();
 S.timer=setInterval(tick,1000);window.addEventListener("resize",drawChart);
+
+/* ===== Connexion automatique (compte démo) ===== */
+function autoConnect(){
+  if(S.live||connecting)return;
+  if($("cTok").value&&$("cApp").value&&document.querySelector("input[name=ctype]:checked").value==="demo")connect();
+}
+autoConnect();
+document.addEventListener("visibilitychange",function(){if(!document.hidden)autoConnect()});
 })();
 </script>
 </body>
