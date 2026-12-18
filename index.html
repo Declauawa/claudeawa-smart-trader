@@ -7,7 +7,7 @@
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-body{font-family:Arial,sans-serif;background:linear-gradient(#fff7dc,#f2c230);min-height:100vh;color:#2b1d00;padding-bottom:110px}
+body{font-family:Arial,sans-serif;background:linear-gradient(#fff7dc,#f2c230);min-height:100vh;color:#2b1d00;padding-bottom:76px}
 .hero{width:100%;aspect-ratio:756/400;background:url("1797588954982.jpg") top center/cover no-repeat}
 .wrap{padding:12px}
 
@@ -27,25 +27,24 @@ body{font-family:Arial,sans-serif;background:linear-gradient(#fff7dc,#f2c230);mi
 .ok{color:#1a7a2e;font-size:13px}
 .off{color:#888;font-size:13px}
 
-/* Boutons style maquette */
-button{border:none;font-family:inherit;font-weight:bold;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px}
+button{border:none;font-family:inherit;font-weight:bold;cursor:pointer;display:flex;align-items:center;justify-content:center}
 .gold{background:linear-gradient(180deg,#f7cf5a 0%,#dc9a1c 45%,#9c6400 100%);color:#fff;border:1.5px solid #f7d36b;text-shadow:0 1px 2px rgba(80,40,0,.6);box-shadow:inset 0 2px 0 rgba(255,255,255,.6),0 5px 12px rgba(160,110,0,.5)}
 .cream{background:linear-gradient(#fffefa,#fbe9b5);color:#3b2600;border:1.5px solid #e2b13c;box-shadow:inset 0 2px 0 #fff,0 4px 10px rgba(160,110,0,.3)}
+
 .btns{display:flex;gap:12px}
-.btns button{border-radius:18px;padding:18px 10px;font-size:17px}
+.btns button{border-radius:16px;padding:12px 8px;font-size:15px;gap:6px}
 #start{flex:2}
 #stop{flex:1}
-.btns svg{width:24px;height:24px;flex-shrink:0}
+.btns svg{width:18px;height:18px;flex-shrink:0}
 #start svg{color:#ffd54a}
 #stop svg{color:#7a4a00}
 
 .page{display:none}
 .page.active{display:block}
 
-/* Onglets du bas */
-nav{position:fixed;bottom:0;left:0;right:0;display:flex;gap:8px;padding:10px 10px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(#fff3c4,#f3cf6a);border-top:1.5px solid #e2b13c}
-nav button{flex:1;flex-direction:column;gap:4px;padding:10px 2px 8px;font-size:12px;border-radius:18px}
-nav svg{width:28px;height:28px}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;gap:6px;padding:6px 8px calc(6px + env(safe-area-inset-bottom));background:linear-gradient(#fff3c4,#f3cf6a);border-top:1.5px solid #e2b13c}
+nav button{flex:1;flex-direction:column;gap:2px;padding:6px 2px 5px;font-size:11px;border-radius:14px}
+nav svg{width:20px;height:20px}
 nav button:not(.active){background:linear-gradient(#fffefa,#fbe9b5);color:#3b2600;border:1.5px solid #e2b13c;box-shadow:inset 0 2px 0 #fff,0 3px 8px rgba(160,110,0,.3)}
 nav button:not(.active) svg{color:#7a4a00}
 nav button.active{background:linear-gradient(180deg,#f7cf5a 0%,#dc9a1c 45%,#9c6400 100%);color:#fff;border:1.5px solid #f7d36b;text-shadow:0 1px 2px rgba(80,40,0,.6);box-shadow:inset 0 2px 0 rgba(255,255,255,.6),0 5px 12px rgba(160,110,0,.5)}
