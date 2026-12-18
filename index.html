@@ -54,6 +54,10 @@ nav button.active .eye{fill:#c88a10}
 
 .line{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #f0e0a8}
 
+/* ===== Bouton rond AI (déplaçable) ===== */
+#awaBtn{position:fixed;top:calc(env(safe-area-inset-top) + 12px);right:12px;width:46px;height:46px;border-radius:50%;padding:0;z-index:9000;
+  background:linear-gradient(135deg,#f7cf5a,#9c6400);color:#fff;border:2px solid #fff3c4;font-size:15px;font-weight:bold;
+  box-shadow:0 4px 12px rgba(80,40,0,.5);touch-action:none;user-select:none;-webkit-user-select:none}
 /* ===== Fenêtre Awa AI ===== */
 #awaOv{display:none;position:fixed;inset:0;z-index:9999;background:#0b0f17;flex-direction:column;padding-top:env(safe-area-inset-top)}
 #awaOv .awabar{display:flex;align-items:center;gap:8px;padding:8px 12px;background:#3a2a08}
@@ -63,6 +67,7 @@ nav button.active .eye{fill:#c88a10}
 </style>
 </head>
 <body>
+<button id="awaBtn" type="button" aria-label="Awa AI">AI</button>
 <div class="hero"></div>
 <div class="wrap">
 
@@ -140,10 +145,6 @@ nav button.active .eye{fill:#c88a10}
     <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="3" stroke-dasharray="5.2 5.2"/><circle cx="12" cy="12" r="6.5" fill="none" stroke="currentColor" stroke-width="4"/></svg>
     Paramètres
   </button>
-  <button id="navAI" type="button">
-    <svg viewBox="0 0 24 24"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z" fill="currentColor"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z" fill="currentColor"/></svg>
-    AI
-  </button>
 </nav>
 
 <div id="awaOv">
@@ -199,13 +200,32 @@ document.querySelectorAll('nav button[data-p]').forEach(b=>{
   };
 });
 
-/* ===== Onglet AI : ouvre Awa AI (fichier ai.html) ===== */
-$('navAI').onclick=()=>{
+/* ===== Rond AI : ouvre Awa AI (ai.html), déplaçable ===== */
+function ouvrirAwa(){
   const f=$('awaFrame');
   if(!f.getAttribute('src'))f.setAttribute('src','ai.html');
   $('awaOv').style.display='flex';
-};
+}
 $('awaClose').onclick=()=>{$('awaOv').style.display='none';};
+(function(){
+  const b=$('awaBtn');let sx=0,sy=0,ox=0,oy=0,moved=false,drag=false;
+  b.addEventListener('pointerdown',e=>{
+    drag=true;moved=false;sx=e.clientX;sy=e.clientY;
+    const r=b.getBoundingClientRect();ox=r.left;oy=r.top;
+    try{b.setPointerCapture(e.pointerId)}catch(_){}
+  });
+  b.addEventListener('pointermove',e=>{
+    if(!drag)return;
+    const dx=e.clientX-sx,dy=e.clientY-sy;
+    if(Math.abs(dx)+Math.abs(dy)>6)moved=true;
+    if(!moved)return;
+    const x=Math.min(Math.max(0,ox+dx),window.innerWidth-b.offsetWidth);
+    const y=Math.min(Math.max(0,oy+dy),window.innerHeight-b.offsetHeight);
+    b.style.left=x+'px';b.style.top=y+'px';b.style.right='auto';
+  });
+  b.addEventListener('pointerup',()=>{if(!drag)return;drag=false;if(!moved)ouvrirAwa();});
+  b.addEventListener('pointercancel',()=>{drag=false;});
+})();
 
 refresh();
 </script>
