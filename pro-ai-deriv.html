@@ -52,7 +52,7 @@ small a{color:var(--vio)}
 <div class="chips"><span>Mise <b id="c1">1</b></span><span>TP <b id="c2">0.3</b></span><span>SL <b id="c3">5</b></span><span>Martingale <b id="c4">1×</b></span></div>
 <details><summary>Réglages et compte</summary><div>
 <div class="row"><button class="tab on" id="tabD">Démo</button><button class="tab" id="tabR">Réel 🔒</button></div><div id="rbox" style="display:none"><label>Tapez REEL pour confirmer l'argent réel</label><input id="rc" placeholder="REEL" autocapitalize="characters"><small>MODE RÉEL : mise max 2 USD, perte max 10 USD par jour, martingale désactivée. Le token réel n'est jamais enregistré.</small></div>
-<label>Token Deriv (compte DÉMO)</label><input id="tok" type="password" placeholder="Collez votre token ici" autocomplete="off"><label>App ID</label><input id="app" placeholder="Collez votre nouvel App ID" inputmode="numeric"><small style="margin:6px 0 10px"><a href="#" onclick="try{localStorage.removeItem('pai_cred')}catch(e){};$('tok').value='';$('app').value='';status('Effacé','Token oublié sur ce téléphone.');return false">Oublier le token enregistré</a></small>
+<label>Token Deriv (compte DÉMO)</label><input id="tok" type="password" placeholder="Collez votre token ici" autocomplete="off"><label>App ID</label><input id="app" placeholder="Collez votre nouvel App ID" inputmode="numeric"><small style="margin:6px 0 10px"><a href="#" onclick="try{localStorage.removeItem('pai_cred');localStorage.removeItem('dash_demo')}catch(e){};$('tok').value='';$('app').value='';status('Effacé','Token oublié sur ce téléphone.');return false">Oublier le token enregistré</a></small>
 <div class="row"><div><label>Mise de base (USD)</label><input id="stake" type="number" step="0.01" value="1"></div>
 <div><label>Martingale (×)</label><input id="mart" type="number" step="0.1" value="1"></div></div>
 <div class="row"><div><label>Take profit (USD)</label><input id="tp" type="number" step="0.01" value="0.3"></div>
@@ -87,7 +87,15 @@ function onTick(m,d){const h=hist[m];h.push(d);if(h.length>200)h.shift();listene
 function send(o){return new Promise(res=>{
  if(o.buy&&MODE==='real'){if(+o.price>MAXR)return res({error:{message:'Mise réelle limitée à '+MAXR+' USD'}});if((day.pl||0)<=-DLR)return res({error:{message:'Perte max du jour atteinte en réel ('+DLR+' USD)'}})}
  const id=++rid;pend[id]=res;o.req_id=id;ws.send(JSON.stringify(o))})}
-async function connect(){
+
+/* Évite deux connexions en même temps (auto + bouton) */
+let CONN=null;
+function connect(){
+ if(CONN)return CONN;
+ CONN=doConnect().finally(()=>{CONN=null});
+ return CONN}
+
+async function doConnect(){
  const tok=$('tok').value.trim(),app=$('app').value.trim();
  if(!tok||!app||app==='1089'){status('Réglages manquants','Collez le token et votre NOUVEL App ID (developers.deriv.com). 1089 ne marche plus.');return false}
  const H={'Authorization':'Bearer '+tok,'Deriv-App-ID':app},B='https://api.derivws.com/trading/v1/options/accounts';
@@ -119,7 +127,8 @@ async function connect(){
    const dec=Math.max(...pr.map(p=>(String(p).split('.')[1]||'').length));
    hist[m]=pr.map(p=>+(+p).toFixed(dec).slice(-1)).concat(hist[m]).slice(-200)}catch(e){}}));
   MARKETS.forEach(m=>ws.send(JSON.stringify({ticks:m,subscribe:1})));
-  if(MODE==='demo'){try{localStorage.setItem('pai_cred',JSON.stringify({t:tok,a:app}))}catch(e){}}
+  /* Compte démo : on mémorise une seule fois, clé partagée avec l'app et Awa AI */
+  if(MODE==='demo'){try{const v=JSON.stringify({t:tok,a:app});localStorage.setItem('pai_cred',v);localStorage.setItem('dash_demo',v)}catch(e){}}
   ready=true;status(MODE==='real'?'Connecté (RÉEL)':'Connecté (démo)','Compte '+id+'. Collecte des ticks…');return true
  }catch(e){status('Serveur non connecté','Détail : '+e.message);return false}}
 
@@ -155,17 +164,19 @@ function jr(){const n=J.length;if(!n){$('jr').textContent='Journal : aucun trade
  $('jr').textContent='Journal ('+n+' trades) : réussite '+(w.length/n*100).toFixed(0)+'%'+(r?' · seuil rentable ≈ '+(100/(1+r)).toFixed(0)+'%':'')+' · total '+(tot>=0?'+':'')+tot.toFixed(2)+' USD'}
 function log(b,stake,profit){$('last').textContent=(profit>=0?'+':'')+profit.toFixed(2)+' USD';J.push({m:b.m,s:b.s.n,st:stake,p:profit});if(J.length>500)J.shift();try{localStorage.setItem(jk(),JSON.stringify(J))}catch(e){}jr()}
 jr();
-try{const c=JSON.parse(localStorage.getItem('pai_cred')||'null');if(c){$('tok').value=c.t;$('app').value=c.a}}catch(e){}
+/* Lecture des identifiants partagés (clé commune avec l'app et Awa AI) */
+try{const c=JSON.parse(localStorage.getItem('dash_demo')||localStorage.getItem('pai_cred')||'null');if(c){$('tok').value=c.t;$('app').value=c.a}}catch(e){}
 function setMode(m){
  if(S&&S.run)return status('Arrêtez d\'abord le bot','Changez de mode seulement quand il est arrêté.');
  if(m==='real'&&$('rc').value.trim().toUpperCase()!=='REEL'){$('rbox').style.display='block';return status('Confirmation requise','Tapez REEL dans le champ, puis touchez Réel de nouveau.')}
  MODE=m;ready=false;try{if(ws){ws.onclose=null;ws.close()}}catch(e){}
  $('tabD').className='tab'+(m==='demo'?' on':'');$('tabR').className='tab'+(m==='real'?' on':'');
- let c=null;try{c=JSON.parse(localStorage.getItem('pai_cred')||'null')}catch(e){}
+ let c=null;try{c=JSON.parse(localStorage.getItem('dash_demo')||localStorage.getItem('pai_cred')||'null')}catch(e){}
  $('tok').value=m==='demo'&&c?c.t:'';
  $('rbox').style.display=m==='real'?'block':'none';
  loadDay();saveDay();loadJ();jr();
- status(m==='real'?'MODE RÉEL':'Mode démo',m==='real'?'Collez le token du compte RÉEL. Mise max '+MAXR+' USD, perte max '+DLR+' USD par jour.':'Retour au compte démo.')}
+ status(m==='real'?'MODE RÉEL':'Mode démo',m==='real'?'Collez le token du compte RÉEL. Mise max '+MAXR+' USD, perte max '+DLR+' USD par jour.':'Retour au compte démo.');
+ if(m==='demo'&&$('tok').value&&$('app').value)connect()}
 $('tabD').onclick=()=>setMode('demo');$('tabR').onclick=()=>setMode('real');
 $('go').onclick=async()=>{if(S&&S.run)return;if(!ready&&!(await connect()))return;
  const base=+$('stake').value,mart=MODE==='real'?1:Math.max(1,+$('mart').value),tp=+$('tp').value,sl=+$('sl').value;
@@ -216,11 +227,16 @@ $('rst').onclick=()=>{const b=$('rst');
  if(S&&S.run)return status('Arrêtez d\'abord le bot','Remise à zéro impossible pendant un trade.');
  if(!b.dataset.s){b.dataset.s=1;b.textContent='Touchez encore pour confirmer';setTimeout(()=>{delete b.dataset.s;b.textContent='Remettre tout à zéro'},4000);return}
  delete b.dataset.s;b.textContent='Remettre tout à zéro';
- ['pai_day','pai_j','pai_day_real','pai_j_real','pai_cred'].forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});
+ ['pai_day','pai_j','pai_day_real','pai_j_real','pai_cred','dash_demo'].forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});
  J=[];day={d:today,loss:0,pl:0};S=null;$('tok').value='';$('app').value='';
  saveDay();jr();
  $('w').textContent='0';$('l').textContent='0';$('pl').textContent='+0.00 USD';$('pl').className='pos';
  $('btp').style.width='0%';$('bsl').style.width='0%';$('ptp').textContent='0%';$('psl').textContent='0%';
  $('last').textContent='—';$('focus').textContent='Over 2 / Under 8';
  status('Prêt','Historique effacé. Tout est remis à zéro.')};
+
+/* ===== 4) CONNEXION AUTOMATIQUE (compte démo) ===== */
+if($('tok').value&&$('app').value)connect();
+document.addEventListener('visibilitychange',()=>{
+ if(!document.hidden&&!ready&&!(S&&S.run)&&MODE==='demo'&&$('tok').value&&$('app').value)connect()});
 </script></body></html>
