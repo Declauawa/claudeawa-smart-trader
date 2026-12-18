@@ -2,184 +2,300 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CLAUDEAWA SMART Trader</title>
-<script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
-*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-body{font-family:Arial,sans-serif;background:linear-gradient(#fff7dc,#f2c230);min-height:100vh;color:#2b1d00;padding-bottom:76px}
-.hero{width:100%;aspect-ratio:756/400;background:url("1797588954982.jpg") top center/cover no-repeat}
-.wrap{padding:12px}
+  body { margin:0; background:#f5c542; font-family:Arial,sans-serif; }
+  .ecran { position:relative; max-width:480px; margin:0 auto; aspect-ratio:2/3; overflow:hidden;
+    container-type:inline-size;
+    background:url("file_0000000095988211a9a07fc94e879232.png") center/100% 100% no-repeat; }
+  .c { position:absolute; box-sizing:border-box; background:#fffaf0; border:2px solid #d4a017;
+    border-radius:14px; padding:1cqw 2cqw; font-size:3.4cqw; color:#222; text-align:center;
+    display:flex; flex-direction:column; align-items:center; justify-content:center; overflow:hidden; }
+  .capital { left:5%; top:29.3%; width:57%; height:20.5%; align-items:flex-start; text-align:left; }
+  .capital small { font-size:3.6cqw; }
+  .capital b { display:block; font-size:11cqw; margin:1cqw 0; }
+  .bin { left:5%; top:50.8%; width:44.5%; height:10.4%; }
+  .der { left:50.8%; top:50.8%; width:44.4%; height:10.4%; cursor:pointer; }
+  .c img { height:7cqw; width:7cqw; max-width:none; object-fit:contain; border-radius:6px; margin-bottom:0.3cqw; }
+  .c strong { display:block; font-size:4cqw; line-height:1.05; }
+  .nc { color:#a33; font-weight:bold; font-size:2.8cqw; line-height:1.05; }
+  .nc.ok { color:#1a7a3a; }
+  .ana { left:5%; top:62.6%; width:90%; height:9.6%; align-items:flex-start; text-align:left; padding-left:4cqw; }
+  .ana strong { font-size:4.6cqw; }
+  .ana span { font-size:3.2cqw; line-height:1.15; }
+  .btn { position:absolute; top:73.9%; height:7.5%; border:2px solid #b8860b; border-radius:14px;
+    font-weight:bold; font-size:4.6cqw; }
+  .start { left:6%; width:60%; background:#b8860b; color:#fff; }
+  .stop { left:67.4%; width:27.4%; background:#fffaf0; color:#333; }
 
-.card{background:linear-gradient(#fffefa,#fdf1cf);border:1.5px solid #e2b13c;border-radius:20px;padding:16px;margin-bottom:12px;box-shadow:inset 0 2px 0 #fff,0 5px 14px rgba(160,110,0,.3)}
-.card h3{font-size:16px;margin-bottom:8px}
-.label{font-size:13px;color:#6b5200}
-.big{font-size:30px;font-weight:bold;margin:6px 0}
-.gain{color:#1a7a2e;font-weight:bold}
-.capcard{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.capcard .left{min-width:0}
-.wallet{width:110px;height:81px;flex-shrink:0;background:url("1797588954982.jpg") no-repeat;background-size:333px auto;background-position:-213px -213px}
-.logo{margin:0 auto 6px;background:url("1797588954982.jpg") no-repeat}
-#lb{width:47px;height:54px;background-size:378px auto;background-position:-39px -350px}
-#ld{width:42px;height:63px;background-size:454px auto;background-position:-259px -423px}
-.row{display:flex;gap:12px}
-.row .card{flex:1;text-align:center}
-.ok{color:#1a7a2e;font-size:13px}
-.off{color:#888;font-size:13px}
+  .page { display:none; position:absolute; left:0; top:0; width:100%; height:100%; box-sizing:border-box;
+    background:linear-gradient(#fff3c4,#f5c542); overflow:auto; padding:5cqw 5cqw 24cqw; color:#222; }
+  .page h2 { margin:0 0 3cqw; font-size:6.5cqw; color:#6b4500; }
+  .page .box { background:#fffaf0; border:2px solid #d4a017; border-radius:14px; padding:3cqw; margin-bottom:3cqw; font-size:3.8cqw; }
+  .page .box b { color:#6b4500; }
+  .page .muted { color:#777; }
+  .page input { width:100%; box-sizing:border-box; padding:2.5cqw; border:1px solid #d4a017;
+    border-radius:10px; font-size:4cqw; background:#fff; margin:1.5cqw 0; }
+  .page .bt { width:100%; padding:3cqw 0; border:2px solid #b8860b; border-radius:12px; background:#b8860b;
+    color:#fff; font-weight:bold; font-size:4cqw; margin-bottom:2cqw; }
+  .page .bt2 { background:#fffaf0; color:#333; }
+  .page .modes { display:flex; gap:2cqw; margin:2cqw 0; }
+  .page .modes button { flex:1; padding:2.5cqw 0; border:2px solid #b8860b; border-radius:12px;
+    background:#fffaf0; color:#333; font-weight:bold; font-size:3.8cqw; }
+  .page .modes button.on { background:#b8860b; color:#fff; }
 
-button{border:none;font-family:inherit;font-weight:bold;cursor:pointer;display:flex;align-items:center;justify-content:center}
-.gold{background:linear-gradient(180deg,#f7cf5a 0%,#dc9a1c 45%,#9c6400 100%);color:#fff;border:1.5px solid #f7d36b;text-shadow:0 1px 2px rgba(80,40,0,.6);box-shadow:inset 0 2px 0 rgba(255,255,255,.6),0 5px 12px rgba(160,110,0,.5)}
-.cream{background:linear-gradient(#fffefa,#fbe9b5);color:#3b2600;border:1.5px solid #e2b13c;box-shadow:inset 0 2px 0 #fff,0 4px 10px rgba(160,110,0,.3)}
+  .navwrap { position:fixed; left:0; right:0; bottom:0; z-index:20;
+    background:linear-gradient(#f5c542,#d89b10); }
+  .navin { max-width:480px; margin:0 auto; container-type:inline-size; }
+  .nav { display:flex; gap:1.5cqw; padding:2cqw 2cqw 3cqw; }
+  .nav button { flex:1; height:10.5cqw; border:2px solid #b8860b; border-radius:12px;
+    background:#fffaf0; color:#333; font-weight:bold; font-size:3.2cqw; padding:0; }
+  .nav button.on { background:#b8860b; color:#fff; }
 
-.btns{display:flex;gap:12px}
-.btns button{border-radius:16px;padding:12px 8px;font-size:15px;gap:6px}
-#start{flex:2}
-#stop{flex:1}
-.btns svg{width:18px;height:18px;flex-shrink:0}
-#start svg{color:#ffd54a}
-#stop svg{color:#7a4a00}
+  .bas { max-width:480px; margin:0 auto; container-type:inline-size; }
+  .bas .in { padding:5cqw 5cqw 26cqw; }
+  .bas .tete { display:flex; justify-content:space-between; align-items:center; gap:2cqw; margin-bottom:4cqw; }
+  .bas h2 { margin:0; font-size:9cqw; color:#6b4500; }
+  .bas .pill { background:#fff3c4; border:2px solid #d4a017; border-radius:999px; padding:2cqw 4cqw;
+    font-size:3.6cqw; color:#6b4500; white-space:nowrap; }
+  .bas .carte { background:#fffaf0; border:2px solid #d4a017; border-left:6cqw solid #b8860b;
+    border-radius:16px; padding:5cqw 6cqw; margin-bottom:4cqw; color:#222; }
+  .bas .carte .t { font-size:5.4cqw; color:#6b4500; font-weight:bold; }
+  .bas .carte .v { font-size:12cqw; font-weight:bold; margin:3cqw 0; color:#6b4500; }
+  .bas .carte .s { font-size:4.2cqw; color:#777; }
 
-.page{display:none}
-.page.active{display:block}
-
-nav{position:fixed;bottom:0;left:0;right:0;display:flex;gap:6px;padding:6px 8px calc(6px + env(safe-area-inset-bottom));background:linear-gradient(#fff3c4,#f3cf6a);border-top:1.5px solid #e2b13c}
-nav button{flex:1;flex-direction:column;gap:2px;padding:6px 2px 5px;font-size:11px;border-radius:14px}
-nav svg{width:20px;height:20px}
-nav button:not(.active){background:linear-gradient(#fffefa,#fbe9b5);color:#3b2600;border:1.5px solid #e2b13c;box-shadow:inset 0 2px 0 #fff,0 3px 8px rgba(160,110,0,.3)}
-nav button:not(.active) svg{color:#7a4a00}
-nav button.active{background:linear-gradient(180deg,#f7cf5a 0%,#dc9a1c 45%,#9c6400 100%);color:#fff;border:1.5px solid #f7d36b;text-shadow:0 1px 2px rgba(80,40,0,.6);box-shadow:inset 0 2px 0 rgba(255,255,255,.6),0 5px 12px rgba(160,110,0,.5)}
-nav button.active svg{color:#fff}
-.eye{fill:#fbe9b5}
-nav button.active .eye{fill:#c88a10}
-
-.line{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #f0e0a8}
+  .aibtn { position:absolute; right:4%; top:17%; width:13cqw; height:13cqw; border-radius:50%;
+    border:2px solid #fff3c4; background:linear-gradient(135deg,#d89b10,#6b4500); color:#fff;
+    font-weight:bold; font-size:5cqw; padding:0; z-index:3; }
+  .aitab { border:2px solid #b8860b; border-radius:12px; background:#fffaf0; color:#333; font-weight:700; font-size:16px; padding:8px 16px; }
+  .aitab.on { background:#b8860b; color:#fff; }
 </style>
 </head>
 <body>
-<div class="hero"></div>
-<div class="wrap">
+<div class="ecran">
+  <div class="c capital">
+    <small id="cap-titre">CAPITAL DE SIMULATION</small>
+    <b id="solde">— $</b>
+    <small id="cap-etat">Aucun compte relié</small>
+  </div>
+  <div class="c bin">
+    <img src="Binance.png" alt="Binance">
+    <strong>BINANCE</strong>
+  </div>
+  <div class="c der" onclick="go('parametres', document.getElementById('nav-param'))">
+    <img src="deriv.png" alt="Deriv">
+    <strong>DERIV</strong>
+    <span class="nc" id="dnc">✖ Non relié</span>
+  </div>
+  <div class="c ana"><strong>Analyse Intelligente</strong><span id="msg">Robot à l'arrêt</span></div>
+  <button class="btn start" onclick="document.getElementById('msg').textContent='Serveur non connecté : aucune action possible'">▶ Démarrer le Robot</button>
+  <button class="btn stop" onclick="document.getElementById('msg').textContent='Robot à l\'arrêt'">❚❚ Arrêter</button>
+  <button class="aibtn" onclick="openPro()">AI</button>
 
-<div id="home" class="page active">
-  <div class="card capcard">
-    <div class="left">
-      <h3>📊 Tableau de bord</h3>
-      <div class="label">CAPITAL DE SIMULATION</div>
-      <div class="big" id="cap">1 000,00 $</div>
-      <div class="gain">+0,00 $ (+0,00 %)</div>
+  <div class="page" id="p-marches">
+    <h2>Marchés</h2>
+    <div class="box"><b>Instruments disponibles</b><br><span class="muted">Aucune donnée. Les vrais prix viendront de Deriv une fois le compte connecté.</span></div>
+    <div class="box"><b>Marchés surveillés</b><br>0</div>
+    <div class="box"><b>Marchés analysés</b><br>0</div>
+  </div>
+
+  <div class="page" id="p-analyse">
+    <h2>Analyse IA</h2>
+    <div class="box"><b>État du moteur</b><br>Non démarré</div>
+    <div class="box"><b>Marchés analysés</b> : 0<br><b>Opportunités détectées</b> : 0<br><b>Opportunités rejetées</b> : 0</div>
+    <div class="box"><b>Niveau de risque</b> : —<br><b>Dernière décision</b> : —<br><span class="muted">Le moteur sera construit à la Phase 5.</span></div>
+  </div>
+
+  <div class="page" id="p-portfolio">
+    <h2>Portfolio</h2>
+    <div class="box"><b>Démo</b><br>Capital : —<br>Bénéfices : —<br>Pertes : —</div>
+    <div class="box"><b>Réel</b><br>Capital : —<br>Bénéfices : —<br>Pertes : —</div>
+    <div class="box"><b>Positions ouvertes</b> : aucune<br><b>Historique</b> : aucun trade<br><span class="muted">Démo et réel resteront toujours séparés.</span></div>
+  </div>
+
+  <div class="page" id="p-parametres">
+    <h2>Paramètres</h2>
+    <div class="box">
+      <b>Relier Deriv</b> (affichage du solde)<br>
+      <span class="muted">Collez le token une seule fois par mode : il reste enregistré sur ce téléphone et le tableau de bord se reconnecte tout seul.</span>
+      <div class="modes">
+        <button id="mD" class="on" onclick="setModeD('demo')">Démo</button>
+        <button id="mR" onclick="setModeD('real')">Réel</button>
+      </div>
+      <input id="dtoken" type="password" autocomplete="off" placeholder="Token Deriv">
+      <input id="dapp" inputmode="numeric" autocomplete="off" placeholder="App ID">
+      <button class="bt" onclick="relier()">Relier Deriv</button>
+      <button class="bt bt2" onclick="deconnecter()">Déconnecter</button>
+      <button class="bt bt2" onclick="oublier()">Oublier le token enregistré</button>
+      <div id="dstatus" class="muted">Non relié.</div>
     </div>
-    <div class="wallet"></div>
+    <div class="box"><b>Sécurité</b><br>Le tableau de bord ne fait que lire le solde, il ne passe aucun trade. Les tokens sont gardés seulement sur ce téléphone. Pour le solde, un token en lecture seule suffit : c'est le plus sûr à enregistrer.</div>
+    <div class="box"><b>Deriv</b> : <span id="pdv">non connecté</span><br><b>Binance</b> : décor uniquement, aucune connexion</div>
+    <div class="box"><b>Limite de pertes</b> : 100 trades perdants par jour<br><b>Limite monétaire</b> : à définir<br><b>Notifications Telegram</b> : non configurées</div>
   </div>
-  <div class="row">
-    <div class="card">
-      <div class="logo" id="lb"></div>
-      <b>BINANCE</b>
-      <div class="off" id="bin">Non connecté</div>
+</div>
+
+<div class="bas" id="bas">
+  <div class="in">
+    <div class="tete">
+      <h2>Séance démo</h2>
+      <span class="pill">Non relié au robot</span>
     </div>
-    <div class="card">
-      <div class="logo" id="ld"></div>
-      <b>Deriv</b>
-      <div class="off" id="der">Non connecté</div>
+    <div class="carte">
+      <div class="t">Profit du jour</div>
+      <div class="v">—</div>
+      <div class="s">S'affichera quand le site sera relié au robot</div>
     </div>
   </div>
-  <div class="card">
-    <h3>🧠 Analyse Intelligente</h3>
-    <div id="ana">Robot arrêté</div>
-  </div>
-  <div class="btns">
-    <button id="start" class="gold">
-      <svg viewBox="0 0 24 24"><path d="M6 3.5v17l15-8.5z" fill="currentColor"/></svg>
-      Démarrer le Robot
-    </button>
-    <button id="stop" class="cream">
-      <svg viewBox="0 0 24 24"><rect x="5" y="3.5" width="5" height="17" rx="1.5" fill="currentColor"/><rect x="14" y="3.5" width="5" height="17" rx="1.5" fill="currentColor"/></svg>
-      Arrêter
-    </button>
+</div>
+
+<div class="navwrap">
+  <div class="navin">
+    <div class="nav">
+      <button class="on" onclick="go('accueil',this)">Accueil</button>
+      <button onclick="go('marches',this)">Marchés</button>
+      <button onclick="go('analyse',this)">Analyse IA</button>
+      <button onclick="go('portfolio',this)">Portfolio</button>
+      <button id="nav-param" onclick="go('parametres',this)">Paramètres</button>
+    </div>
   </div>
 </div>
 
-<div id="markets" class="page">
-  <div class="card">
-    <h3>📈 Marchés (prix en direct)</h3>
-    <div class="line"><span>Bitcoin (BTC)</span><b id="btc">...</b></div>
-    <div class="line"><span>Ethereum (ETH)</span><b id="eth">...</b></div>
-    <div class="line"><span>BNB</span><b id="bnb">...</b></div>
+  <div id="proframe" style="display:none;position:fixed;inset:0;z-index:9999;background:#3a2a08;flex-direction:column">
+    <div style="display:flex;gap:8px;align-items:center;padding:8px 12px">
+      <button id="tabPro" class="aitab on" onclick="openAI('pro')">AI Pro</button>
+      <button id="tabAwa" class="aitab" onclick="openAI('awa')">Awa AI</button>
+      <button onclick="closePro()" style="margin-left:auto;background:#b8860b;color:#fff;border:0;border-radius:12px;padding:8px 16px;font-size:16px;font-weight:700">✕ Fermer</button>
+    </div>
+    <iframe id="proif" style="flex:1;width:100%;border:0"></iframe>
+    <iframe id="awaif" style="flex:1;width:100%;border:0;display:none"></iframe>
   </div>
-</div>
-
-<div id="ia" class="page">
-  <div class="card"><h3>🤖 Analyse IA</h3><p>Bientôt disponible.</p></div>
-</div>
-
-<div id="settings" class="page">
-  <div class="card"><h3>⚙️ Paramètres</h3><p>Bientôt disponible. Mode actuel : simulation.</p></div>
-</div>
-
-</div>
-
-<nav>
-  <button class="active" data-p="home">
-    <svg viewBox="0 0 24 24"><path d="M3 11.5 12 3l9 8.5V21h-6v-6H9v6H3z" fill="currentColor"/></svg>
-    Accueil
-  </button>
-  <button data-p="markets">
-    <svg viewBox="0 0 24 24"><rect x="3" y="13" width="5" height="8" rx="1" fill="currentColor"/><rect x="9.5" y="8" width="5" height="13" rx="1" fill="currentColor"/><rect x="16" y="3" width="5" height="18" rx="1" fill="currentColor"/></svg>
-    Marchés
-  </button>
-  <button data-p="ia">
-    <svg viewBox="0 0 24 24"><line x1="12" y1="2" x2="12" y2="6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="2.5" r="1.5" fill="currentColor"/><rect x="3.5" y="6" width="17" height="14" rx="4" fill="currentColor"/><circle class="eye" cx="9" cy="12.5" r="2"/><circle class="eye" cx="15" cy="12.5" r="2"/><rect class="eye" x="9" y="16" width="6" height="1.6" rx=".8"/></svg>
-    Analyse IA
-  </button>
-  <button data-p="settings">
-    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="3" stroke-dasharray="5.2 5.2"/><circle cx="12" cy="12" r="6.5" fill="none" stroke="currentColor" stroke-width="4"/></svg>
-    Paramètres
-  </button>
-</nav>
-
 <script>
-if(window.Telegram&&Telegram.WebApp){Telegram.WebApp.ready();Telegram.WebApp.expand();}
-const $=id=>document.getElementById(id);
-let running=false,timer=null,last=null;
-function fmt(n){return n.toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2})}
-async function getPrice(sym){
-  const r=await fetch('https://api.binance.com/api/v3/ticker/price?symbol='+sym);
-  const d=await r.json();
-  return parseFloat(d.price);
-}
-async function refresh(){
-  const list=[['BTCUSDT','btc'],['ETHUSDT','eth'],['BNBUSDT','bnb']];
-  for(const [s,id] of list){
-    try{
-      const p=await getPrice(s);
-      $(id).textContent='$ '+fmt(p);
-      if(s==='BTCUSDT'&&running){
-        if(last!==null){
-          $('ana').textContent=p>last?'📈 BTC en hausse':(p<last?'📉 BTC en baisse':'➖ BTC stable');
-        }else{$('ana').textContent='Analyse en cours...';}
-        last=p;
-      }
-    }catch(e){$(id).textContent='indisponible';}
+  function go(nom, bouton) {
+    document.querySelectorAll('.page').forEach(function(p){ p.style.display='none'; });
+    if (nom !== 'accueil') document.getElementById('p-' + nom).style.display = 'block';
+    document.getElementById('bas').style.display = (nom === 'accueil') ? 'block' : 'none';
+    document.querySelectorAll('.nav button').forEach(function(b){ b.classList.remove('on'); });
+    bouton.classList.add('on');
   }
-}
-$('start').onclick=()=>{
-  if(running)return;
-  running=true;last=null;
-  $('ana').textContent='Analyse en cours... (simulation)';
-  refresh();
-  timer=setInterval(refresh,10000);
-};
-$('stop').onclick=()=>{
-  running=false;clearInterval(timer);
-  $('ana').textContent='Robot arrêté';
-};
-document.querySelectorAll('nav button').forEach(b=>{
-  b.onclick=()=>{
-    document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
-    document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));
-    $(b.dataset.p).classList.add('active');
-    b.classList.add('active');
-  };
-});
-refresh();
+  var aiCourant = 'pro';
+  function openAI(k) {
+    aiCourant = k;
+    var pro = document.getElementById("proif"), awa = document.getElementById("awaif");
+    if (k === 'pro' && !pro.getAttribute("src")) pro.setAttribute("src", "pro-ai-deriv.html");
+    if (k === 'awa' && !awa.getAttribute("src")) awa.setAttribute("src", "ai.html");
+    pro.style.display = (k === 'pro') ? 'block' : 'none';
+    awa.style.display = (k === 'awa') ? 'block' : 'none';
+    document.getElementById("tabPro").className = 'aitab' + (k === 'pro' ? ' on' : '');
+    document.getElementById("tabAwa").className = 'aitab' + (k === 'awa' ? ' on' : '');
+    document.getElementById("proframe").style.display = "flex";
+  }
+  function openPro() { openAI(aiCourant); }
+  function closePro() { document.getElementById("proframe").style.display = "none"; }
+
+  /* ===== Solde Deriv (nouvelle API) : token enregistré pour chaque mode ===== */
+  var dws = null, relie = false, essai = 0;
+  var dmode = 'demo';
+  try { dmode = localStorage.getItem('dash_mode') === 'real' ? 'real' : 'demo'; } catch(e) {}
+  function $(id){ return document.getElementById(id); }
+  function setDS(t){ $('dstatus').textContent = t; }
+  function lire(m) {
+    try {
+      var c = JSON.parse(localStorage.getItem('dash_' + m) || 'null');
+      if (!c && m === 'demo') c = JSON.parse(localStorage.getItem('pai_cred') || 'null');
+      return (c && c.t && c.a) ? c : null;
+    } catch(e) { return null; }
+  }
+  function ecrire(m, t, a) { try { localStorage.setItem('dash_' + m, JSON.stringify({t: t, a: a})); } catch(e) {} }
+  function montant(n, dev) {
+    var s = Number(n).toLocaleString('fr-FR', {minimumFractionDigits:2, maximumFractionDigits:2});
+    return s + ' ' + (dev === 'USD' ? '$' : dev);
+  }
+  function afficherSolde(n, dev) {
+    var t = montant(n, dev), b = $('solde');
+    b.textContent = t;
+    b.style.fontSize = t.length > 11 ? '6.5cqw' : (t.length > 8 ? '8cqw' : '11cqw');
+  }
+  function reinit() {
+    relie = false;
+    $('cap-titre').textContent = 'CAPITAL DE SIMULATION';
+    var b = $('solde'); b.textContent = '— $'; b.style.fontSize = '';
+    $('cap-etat').textContent = 'Aucun compte relié';
+    $('dnc').textContent = '✖ Non relié'; $('dnc').className = 'nc';
+    $('pdv').textContent = 'non connecté';
+  }
+  function fermerWS() {
+    if (dws) { try { dws.onclose = null; dws.close(); } catch(e) {} dws = null; }
+  }
+  function deconnecter() { essai++; fermerWS(); reinit(); setDS('Déconnecté. Le token reste enregistré.'); }
+  function oublier() {
+    essai++; fermerWS(); reinit();
+    try { localStorage.removeItem('dash_' + dmode); } catch(e) {}
+    $('dtoken').value = ''; $('dapp').value = '';
+    setDS('Token ' + (dmode === 'real' ? 'réel' : 'démo') + ' oublié sur ce téléphone.');
+  }
+  function setModeD(m) {
+    dmode = m;
+    try { localStorage.setItem('dash_mode', m); } catch(e) {}
+    $('mD').className = (m === 'demo') ? 'on' : '';
+    $('mR').className = (m === 'real') ? 'on' : '';
+    essai++; fermerWS(); reinit();
+    var c = lire(m);
+    if (c) { $('dtoken').value = c.t; $('dapp').value = c.a; relier(); }
+    else { $('dtoken').value = ''; $('dapp').value = ''; setDS('Mode ' + (m === 'real' ? 'réel' : 'démo') + ' : collez le token et l\'App ID, puis touchez Relier Deriv.'); }
+  }
+  function lireErreur(j) {
+    return (j && j.errors && j.errors[0] && j.errors[0].message) || 'Refusé par Deriv';
+  }
+  async function relier() {
+    var tok = $('dtoken').value.trim(), app = $('dapp').value.trim();
+    if (!tok || !app) { setDS('Collez le token et votre App ID.'); return; }
+    var mon = ++essai;
+    fermerWS(); reinit();
+    setDS('Connexion…');
+    var H = {'Authorization':'Bearer ' + tok, 'Deriv-App-ID': app};
+    var B = 'https://api.derivws.com/trading/v1/options/accounts';
+    try {
+      var r = await fetch(B, {headers: H}), j = await r.json();
+      if (mon !== essai) return;
+      if (!r.ok) { setDS('Erreur ' + r.status + ' : ' + lireErreur(j)); return; }
+      var liste = Array.isArray(j.data) ? j.data : ((j.data && j.data.accounts) || j.accounts || []);
+      var veut = (dmode === 'real')
+        ? function(x){ return /real/i.test(x.account_type || '') || /^(CR|MF|MLT|MX|ROT)/i.test(x.account_id || x.loginid || ''); }
+        : function(x){ return /demo|virtual/i.test(x.account_type || '') || /^(VRT|DOT)/i.test(x.account_id || x.loginid || ''); };
+      var acc = liste.find(veut);
+      if (!acc) { setDS('Compte ' + (dmode === 'real' ? 'réel' : 'démo') + ' introuvable. Réponse : ' + JSON.stringify(j).slice(0, 160)); return; }
+      var id = acc.account_id || acc.loginid || acc.id, dev = acc.currency || 'USD';
+      setDS('Compte ' + id + ' trouvé…');
+      r = await fetch(B + '/' + id + '/otp', {method:'POST', headers: H}); j = await r.json();
+      if (mon !== essai) return;
+      if (!r.ok || !j.data || !j.data.url) { setDS('Erreur ' + r.status + ' : ' + lireErreur(j)); return; }
+      var estDemo = j.data.url.indexOf('/ws/demo') >= 0;
+      if ((dmode === 'demo') !== estDemo) { setDS('Ce token ne correspond pas au mode ' + (dmode === 'demo' ? 'démo' : 'réel') + '.'); return; }
+      var ws = new WebSocket(j.data.url); dws = ws;
+      await new Promise(function(ok, ko){ ws.onopen = ok; ws.onerror = function(){ ko(new Error('WebSocket refusé')); }; });
+      if (mon !== essai) { try { ws.close(); } catch(e) {} return; }
+      relie = true;
+      ecrire(dmode, tok, app);
+      $('cap-titre').textContent = estDemo ? 'CAPITAL DE SIMULATION' : 'SOLDE RÉEL';
+      $('cap-etat').textContent = (estDemo ? 'Compte démo · ' : 'Compte réel · ') + id;
+      $('dnc').textContent = '✔ Relié'; $('dnc').className = 'nc ok';
+      $('pdv').textContent = 'relié (' + id + ')';
+      setDS((estDemo ? 'Relié au compte démo ' : 'Relié au compte réel ') + id + '. Token enregistré sur ce téléphone.');
+      if (typeof acc.balance === 'number') afficherSolde(acc.balance, dev);
+      ws.onmessage = function(e) {
+        var d = JSON.parse(e.data);
+        if (d.error) { setDS('Erreur : ' + (d.error.message || 'Deriv')); return; }
+        if (d.balance && d.balance.balance !== undefined) afficherSolde(d.balance.balance, d.balance.currency || dev);
+      };
+      ws.onclose = function(){ if (relie && mon === essai) { reinit(); setDS('Connexion fermée. Touchez Relier Deriv.'); } };
+      ws.send(JSON.stringify({balance: 1, subscribe: 1}));
+    } catch(e) {
+      if (mon === essai) setDS('Connexion impossible : ' + e.message);
+    }
+  }
+  setModeD(dmode);
 </script>
 </body>
 </html>
