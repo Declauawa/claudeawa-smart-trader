@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CLAUDEAWA SMART Trader</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:linear-gradient(#fff7dc,#f2c230);min-height:100vh;color:#2b1d00;padding-bottom:90px}
+.hero{width:100%;aspect-ratio:756/400;background:url("1797588954982.jpg") top center/cover no-repeat}
+.wrap{padding:12px}
+.card{background:#fffdf5;border:1px solid #e7c25a;border-radius:18px;padding:16px;margin-bottom:12px;box-shadow:0 4px 12px rgba(160,110,0,.25)}
+.card h3{font-size:16px;margin-bottom:8px}
+.label{font-size:13px;color:#6b5200}
+.big{font-size:40px;font-weight:bold;margin:6px 0}
+.gain{color:#1a7a2e;font-weight:bold}
+.row{display:flex;gap:12px}
+.row .card{flex:1;text-align:center;margin-bottom:12px}
+.ok{color:#1a7a2e;font-size:13px}
+.off{color:#888;font-size:13px}
+.btns{display:flex;gap:12px}
+button{border:none;border-radius:16px;padding:16px;font-size:17px;font-weight:bold;cursor:pointer}
+#start{flex:2;background:linear-gradient(#e0a020,#9c6400);color:#fff}
+#stop{flex:1;background:#fffdf5;border:1px solid #e7c25a;color:#2b1d00}
+.page{display:none}
+.page.active{display:block}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;gap:6px;padding:8px;background:#fff3c4;border-top:1px solid #e7c25a}
+nav button{flex:1;padding:10px 2px;font-size:12px;background:#fffdf5;border:1px solid #e7c25a;border-radius:14px;color:#2b1d00}
+nav button.active{background:linear-gradient(#e0a020,#9c6400);color:#fff}
+.line{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #f0e0a8}
+</style>
+</head>
+<body>
+<div class="hero"></div>
+<div class="wrap">
+
+<div id="home" class="page active">
+  <div class="card">
+    <h3>📊 Tableau de bord</h3>
+    <div class="label">CAPITAL DE SIMULATION</div>
+    <div class="big" id="cap">1 000,00 $</div>
+    <div class="gain">+0,00 $ (+0,00 %)</div>
+  </div>
+  <div class="row">
+    <div class="card"><b>BINANCE</b><div class="off" id="bin">Non connecté</div></div>
+    <div class="card"><b>Deriv</b><div class="off" id="der">Non connecté</div></div>
+  </div>
+  <div class="card">
+    <h3>🧠 Analyse Intelligente</h3>
+    <div id="ana">Robot arrêté</div>
+  </div>
+  <div class="btns">
+    <button id="start">▶ Démarrer le Robot</button>
+    <button id="stop">⏸ Arrêter</button>
+  </div>
+</div>
+
+<div id="markets" class="page">
+  <div class="card">
+    <h3>📈 Marchés (prix en direct)</h3>
+    <div class="line"><span>Bitcoin (BTC)</span><b id="btc">...</b></div>
+    <div class="line"><span>Ethereum (ETH)</span><b id="eth">...</b></div>
+    <div class="line"><span>BNB</span><b id="bnb">...</b></div>
+  </div>
+</div>
+
+<div id="ia" class="page">
+  <div class="card"><h3>🤖 Analyse IA</h3><p>Bientôt disponible.</p></div>
+</div>
+
+<div id="settings" class="page">
+  <div class="card"><h3>⚙️ Paramètres</h3><p>Bientôt disponible. Mode actuel : simulation.</p></div>
+</div>
+
+</div>
+
+<nav>
+  <button class="active" data-p="home">🏠 Accueil</button>
+  <button data-p="markets">📈 Marchés</button>
+  <button data-p="ia">🤖 Analyse IA</button>
+  <button data-p="settings">⚙️ Paramètres</button>
+</nav>
+
+<script>
+if(window.Telegram&&Telegram.WebApp){Telegram.WebApp.ready();Telegram.WebApp.expand();}
+const $=id=>document.getElementById(id);
+let running=false,timer=null,last=null;
+function fmt(n){return n.toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2})}
+async function getPrice(sym){
+  const r=await fetch('https://api.binance.com/api/v3/ticker/price?symbol='+sym);
+  const d=await r.json();
+  return parseFloat(d.price);
+}
+async function refresh(){
+  const list=[['BTCUSDT','btc'],['ETHUSDT','eth'],['BNBUSDT','bnb']];
+  for(const [s,id] of list){
+    try{
+      const p=await getPrice(s);
+      $(id).textContent='$ '+fmt(p);
+      if(s==='BTCUSDT'&&running){
+        if(last!==null){
+          $('ana').textContent=p>last?'📈 BTC en hausse':(p<last?'📉 BTC en baisse':'➖ BTC stable');
+        }else{$('ana').textContent='Analyse en cours...';}
+        last=p;
+      }
+    }catch(e){$(id).textContent='indisponible';}
+  }
+}
+$('start').onclick=()=>{
+  if(running)return;
+  running=true;last=null;
+  $('ana').textContent='Analyse en cours... (simulation)';
+  refresh();
+  timer=setInterval(refresh,10000);
+};
+$('stop').onclick=()=>{
+  running=false;clearInterval(timer);
+  $('ana').textContent='Robot arrêté';
+};
+document.querySelectorAll('nav button').forEach(b=>{
+  b.onclick=()=>{
+    document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+    document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));
+    $(b.dataset.p).classList.add('active');
+    b.classList.add('active');
+  };
+});
+refresh();
+</script>
+</body>
+</html>
