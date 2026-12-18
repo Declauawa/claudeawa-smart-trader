@@ -54,6 +54,9 @@ nav button.active .eye{fill:#c88a10}
 
 .line{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #f0e0a8}
 
+/* Champs des Paramètres */
+.inp{width:100%;padding:11px;border:1.5px solid #e2b13c;border-radius:12px;font-size:16px;margin:4px 0 8px;background:#fff;color:#2b1d00}
+
 /* ===== Bouton rond AI (déplaçable) ===== */
 #awaBtn{position:fixed;top:calc(env(safe-area-inset-top) + 12px);right:12px;width:46px;height:46px;border-radius:50%;padding:0;z-index:9000;
   background:linear-gradient(135deg,#4f8cff,#1d4ed8);color:#fff;border:2px solid #cfe0ff;font-size:15px;font-weight:bold;
@@ -125,7 +128,16 @@ nav button.active .eye{fill:#c88a10}
 </div>
 
 <div id="settings" class="page">
-  <div class="card"><h3>⚙️ Paramètres</h3><p>Bientôt disponible. Mode actuel : simulation.</p></div>
+  <div class="card">
+    <h3>⚙️ Paramètres Deriv</h3>
+    <div class="label">App ID</div>
+    <input class="inp" id="sApp" inputmode="numeric" autocomplete="off">
+    <div class="label">Token (compte DÉMO)</div>
+    <input class="inp" id="sTok" type="password" autocomplete="off">
+    <button id="sSave" class="gold" style="width:100%;border-radius:14px;padding:12px">Enregistrer</button>
+    <button id="sDel" class="cream" style="width:100%;border-radius:14px;padding:12px;margin-top:8px">Effacer</button>
+    <p class="label" id="sMsg" style="margin-top:8px">Une seule fois : les bots se connectent ensuite automatiquement. Mode actuel : simulation.</p>
+  </div>
 </div>
 
 </div>
@@ -235,6 +247,43 @@ $('awaClose').onclick=()=>{$('awaOv').style.display='none';};
   });
   b.addEventListener('pointerup',()=>{if(!drag)return;drag=false;if(!moved)ouvrirAwa();});
   b.addEventListener('pointercancel',()=>{drag=false;});
+})();
+
+/* ===== Identifiants Deriv : saisis une seule fois, partagés par l'app et les deux bots ===== */
+const KEY='dash_demo';
+function creds(){
+  try{return JSON.parse(localStorage.getItem(KEY)||localStorage.getItem('pai_cred')||'null')}catch(e){return null}
+}
+async function checkDeriv(){
+  const c=creds(),el=$('der');
+  if(!c){el.textContent='Non connecté';el.className='off';return}
+  try{
+    const r=await fetch('https://api.derivws.com/trading/v1/options/accounts',{headers:{'Authorization':'Bearer '+c.t,'Deriv-App-ID':c.a}});
+    el.textContent=r.ok?'Connecté (démo)':'Token refusé';
+    el.className=r.ok?'ok':'off';
+  }catch(e){el.textContent='Hors ligne';el.className='off'}
+}
+(function(){
+  const c=creds();
+  if(c){$('sApp').value=c.a;$('sTok').value=c.t}
+  $('sSave').onclick=()=>{
+    const a=$('sApp').value.trim(),t=$('sTok').value.trim();
+    if(!a||!t){$('sMsg').textContent='Renseigne l\'App ID et le token.';return}
+    try{
+      const v=JSON.stringify({t:t,a:a});
+      localStorage.setItem(KEY,v);
+      localStorage.setItem('pai_cred',v);
+    }catch(e){}
+    $('sMsg').textContent='Enregistré ✓ Les bots se connecteront seuls.';
+    checkDeriv();
+  };
+  $('sDel').onclick=()=>{
+    ['dash_demo','pai_cred'].forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});
+    $('sApp').value='';$('sTok').value='';
+    $('sMsg').textContent='Identifiants effacés.';
+    checkDeriv();
+  };
+  checkDeriv();
 })();
 
 refresh();
