@@ -6,28 +6,53 @@
 <title>CLAUDEAWA SMART Trader</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
-*{box-sizing:border-box;margin:0;padding:0}
-body{font-family:Arial,sans-serif;background:linear-gradient(#fff7dc,#f2c230);min-height:100vh;color:#2b1d00;padding-bottom:90px}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:Arial,sans-serif;background:linear-gradient(#fff7dc,#f2c230);min-height:100vh;color:#2b1d00;padding-bottom:110px}
 .hero{width:100%;aspect-ratio:756/400;background:url("1797588954982.jpg") top center/cover no-repeat}
 .wrap{padding:12px}
-.card{background:#fffdf5;border:1px solid #e7c25a;border-radius:18px;padding:16px;margin-bottom:12px;box-shadow:0 4px 12px rgba(160,110,0,.25)}
+
+.card{background:linear-gradient(#fffefa,#fdf1cf);border:1.5px solid #e2b13c;border-radius:20px;padding:16px;margin-bottom:12px;box-shadow:inset 0 2px 0 #fff,0 5px 14px rgba(160,110,0,.3)}
 .card h3{font-size:16px;margin-bottom:8px}
 .label{font-size:13px;color:#6b5200}
-.big{font-size:40px;font-weight:bold;margin:6px 0}
+.big{font-size:30px;font-weight:bold;margin:6px 0}
 .gain{color:#1a7a2e;font-weight:bold}
+.capcard{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.capcard .left{min-width:0}
+.wallet{width:110px;height:81px;flex-shrink:0;background:url("1797588954982.jpg") no-repeat;background-size:333px auto;background-position:-213px -213px}
+.logo{margin:0 auto 6px;background:url("1797588954982.jpg") no-repeat}
+#lb{width:47px;height:54px;background-size:378px auto;background-position:-39px -350px}
+#ld{width:42px;height:63px;background-size:454px auto;background-position:-259px -423px}
 .row{display:flex;gap:12px}
-.row .card{flex:1;text-align:center;margin-bottom:12px}
+.row .card{flex:1;text-align:center}
 .ok{color:#1a7a2e;font-size:13px}
 .off{color:#888;font-size:13px}
+
+/* Boutons style maquette */
+button{border:none;font-family:inherit;font-weight:bold;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px}
+.gold{background:linear-gradient(180deg,#f7cf5a 0%,#dc9a1c 45%,#9c6400 100%);color:#fff;border:1.5px solid #f7d36b;text-shadow:0 1px 2px rgba(80,40,0,.6);box-shadow:inset 0 2px 0 rgba(255,255,255,.6),0 5px 12px rgba(160,110,0,.5)}
+.cream{background:linear-gradient(#fffefa,#fbe9b5);color:#3b2600;border:1.5px solid #e2b13c;box-shadow:inset 0 2px 0 #fff,0 4px 10px rgba(160,110,0,.3)}
 .btns{display:flex;gap:12px}
-button{border:none;border-radius:16px;padding:16px;font-size:17px;font-weight:bold;cursor:pointer}
-#start{flex:2;background:linear-gradient(#e0a020,#9c6400);color:#fff}
-#stop{flex:1;background:#fffdf5;border:1px solid #e7c25a;color:#2b1d00}
+.btns button{border-radius:18px;padding:18px 10px;font-size:17px}
+#start{flex:2}
+#stop{flex:1}
+.btns svg{width:24px;height:24px;flex-shrink:0}
+#start svg{color:#ffd54a}
+#stop svg{color:#7a4a00}
+
 .page{display:none}
 .page.active{display:block}
-nav{position:fixed;bottom:0;left:0;right:0;display:flex;gap:6px;padding:8px;background:#fff3c4;border-top:1px solid #e7c25a}
-nav button{flex:1;padding:10px 2px;font-size:12px;background:#fffdf5;border:1px solid #e7c25a;border-radius:14px;color:#2b1d00}
-nav button.active{background:linear-gradient(#e0a020,#9c6400);color:#fff}
+
+/* Onglets du bas */
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;gap:8px;padding:10px 10px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(#fff3c4,#f3cf6a);border-top:1.5px solid #e2b13c}
+nav button{flex:1;flex-direction:column;gap:4px;padding:10px 2px 8px;font-size:12px;border-radius:18px}
+nav svg{width:28px;height:28px}
+nav button:not(.active){background:linear-gradient(#fffefa,#fbe9b5);color:#3b2600;border:1.5px solid #e2b13c;box-shadow:inset 0 2px 0 #fff,0 3px 8px rgba(160,110,0,.3)}
+nav button:not(.active) svg{color:#7a4a00}
+nav button.active{background:linear-gradient(180deg,#f7cf5a 0%,#dc9a1c 45%,#9c6400 100%);color:#fff;border:1.5px solid #f7d36b;text-shadow:0 1px 2px rgba(80,40,0,.6);box-shadow:inset 0 2px 0 rgba(255,255,255,.6),0 5px 12px rgba(160,110,0,.5)}
+nav button.active svg{color:#fff}
+.eye{fill:#fbe9b5}
+nav button.active .eye{fill:#c88a10}
+
 .line{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #f0e0a8}
 </style>
 </head>
@@ -36,23 +61,40 @@ nav button.active{background:linear-gradient(#e0a020,#9c6400);color:#fff}
 <div class="wrap">
 
 <div id="home" class="page active">
-  <div class="card">
-    <h3>📊 Tableau de bord</h3>
-    <div class="label">CAPITAL DE SIMULATION</div>
-    <div class="big" id="cap">1 000,00 $</div>
-    <div class="gain">+0,00 $ (+0,00 %)</div>
+  <div class="card capcard">
+    <div class="left">
+      <h3>📊 Tableau de bord</h3>
+      <div class="label">CAPITAL DE SIMULATION</div>
+      <div class="big" id="cap">1 000,00 $</div>
+      <div class="gain">+0,00 $ (+0,00 %)</div>
+    </div>
+    <div class="wallet"></div>
   </div>
   <div class="row">
-    <div class="card"><b>BINANCE</b><div class="off" id="bin">Non connecté</div></div>
-    <div class="card"><b>Deriv</b><div class="off" id="der">Non connecté</div></div>
+    <div class="card">
+      <div class="logo" id="lb"></div>
+      <b>BINANCE</b>
+      <div class="off" id="bin">Non connecté</div>
+    </div>
+    <div class="card">
+      <div class="logo" id="ld"></div>
+      <b>Deriv</b>
+      <div class="off" id="der">Non connecté</div>
+    </div>
   </div>
   <div class="card">
     <h3>🧠 Analyse Intelligente</h3>
     <div id="ana">Robot arrêté</div>
   </div>
   <div class="btns">
-    <button id="start">▶ Démarrer le Robot</button>
-    <button id="stop">⏸ Arrêter</button>
+    <button id="start" class="gold">
+      <svg viewBox="0 0 24 24"><path d="M6 3.5v17l15-8.5z" fill="currentColor"/></svg>
+      Démarrer le Robot
+    </button>
+    <button id="stop" class="cream">
+      <svg viewBox="0 0 24 24"><rect x="5" y="3.5" width="5" height="17" rx="1.5" fill="currentColor"/><rect x="14" y="3.5" width="5" height="17" rx="1.5" fill="currentColor"/></svg>
+      Arrêter
+    </button>
   </div>
 </div>
 
@@ -76,10 +118,22 @@ nav button.active{background:linear-gradient(#e0a020,#9c6400);color:#fff}
 </div>
 
 <nav>
-  <button class="active" data-p="home">🏠 Accueil</button>
-  <button data-p="markets">📈 Marchés</button>
-  <button data-p="ia">🤖 Analyse IA</button>
-  <button data-p="settings">⚙️ Paramètres</button>
+  <button class="active" data-p="home">
+    <svg viewBox="0 0 24 24"><path d="M3 11.5 12 3l9 8.5V21h-6v-6H9v6H3z" fill="currentColor"/></svg>
+    Accueil
+  </button>
+  <button data-p="markets">
+    <svg viewBox="0 0 24 24"><rect x="3" y="13" width="5" height="8" rx="1" fill="currentColor"/><rect x="9.5" y="8" width="5" height="13" rx="1" fill="currentColor"/><rect x="16" y="3" width="5" height="18" rx="1" fill="currentColor"/></svg>
+    Marchés
+  </button>
+  <button data-p="ia">
+    <svg viewBox="0 0 24 24"><line x1="12" y1="2" x2="12" y2="6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="2.5" r="1.5" fill="currentColor"/><rect x="3.5" y="6" width="17" height="14" rx="4" fill="currentColor"/><circle class="eye" cx="9" cy="12.5" r="2"/><circle class="eye" cx="15" cy="12.5" r="2"/><rect class="eye" x="9" y="16" width="6" height="1.6" rx=".8"/></svg>
+    Analyse IA
+  </button>
+  <button data-p="settings">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="3" stroke-dasharray="5.2 5.2"/><circle cx="12" cy="12" r="6.5" fill="none" stroke="currentColor" stroke-width="4"/></svg>
+    Paramètres
+  </button>
 </nav>
 
 <script>
