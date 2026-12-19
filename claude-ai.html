@@ -104,8 +104,11 @@ function draw(){const c=$("c"),r=c.getBoundingClientRect(),d=devicePixelRatio||1
  x.font="12px system-ui";x.fillText(new Date().toLocaleTimeString("fr-FR"),10,118);
  x.fillStyle="#2a6fd6";x.beginPath();x.roundRect(W-80,ly-13,78,26,5);x.fill();x.fillStyle="#fff";x.font="bold 13px system-ui";x.textAlign="center";x.fillText(l.toFixed(dp(l)),W-41,ly+5);
  x.fillStyle="#1fa0ff";x.beginPath();x.arc(E,ly,6,0,7);x.fill();
+ if(live&&!fresh(P[cur])){x.fillStyle="#ffffffcc";x.font="bold 16px system-ui";x.textAlign="center";x.fillText("Marché fermé : aucune cotation",E/2,H/2)}
  const a=analyse(P[cur]),b=Math.round(Math.max(5,Math.min(95,50+a.sc/2)));$("pb").style.width=b+"%";$("bp").textContent=b+"%";$("sp").textContent=(100-b)+"%"}
 function setIc(){const p=P[cur];$("ic").innerHTML=p.fl?`<span>${p.fl[0]}</span><span>${p.fl[1]}</span>`:`<span class="v">${p.tag}</span>`+(p.sym[0]=="1"?'<span class="v" style="background:#1fa0ff">1s</span>':"")}
+function fresh(p){return !live||Date.now()-(p.lt||0)<15000}
+function lab(){P.forEach((p,i)=>{const o=$("pair").options[i],t=p.n+(fresh(p)?"":" · fermé")+" ▾";if(o&&o.text!==t)o.text=t})}
 function money(v){return v.toLocaleString("fr-FR",{minimumFractionDigits:2,maximumFractionDigits:2})}
 function upd(){const a=+$("amt").value||0;$("pay").textContent="$"+(a*(1+PAY)).toFixed(2);$("prof").textContent="+$"+(a*PAY).toFixed(2)}
 function note(t){const r=$("res");r.style.display="block";r.innerHTML=t}
@@ -116,7 +119,7 @@ function render(){$("bal").textContent=live&&!L.balOk?"…":money(bal)+(live?" "
  if(op.length){const n=op.reduce((s,t)=>s+cashNet(t),0);sb.textContent="⏹ Stop : "+(n>=0?"gain +":"perte -")+"$"+Math.abs(n).toFixed(2)}else sb.textContent="⏹ Stop (aucun trade en cours)";
  $("hist").innerHTML=trades.slice().reverse().slice(0,8).map(t=>{const n=t.net!==undefined?t.net:t.win?t.amt*PAY:-t.amt;return`<div><span>${P[t.i].n} · ${t.dir} · ${t.sec}s · $${t.amt}</span><span class="${t.open?"":t.win?"w":"l"}">${t.open?Math.max(0,Math.ceil((t.end-Date.now())/1000))+"s…":(n>=0?"+":"-")+"$"+Math.abs(n).toFixed(2)}</span></div>`}).join("")}
 function trade(dir){const amt=+$("amt").value,sec=Math.round(+$("sec").value),i=cur;
- if(live){if(!(amt>0)||!(sec>=15))return alert("Montant > 0 et temps ≥ 15 secondes.");
+ if(live){if(!fresh(P[i]))return alert("Ce marché est fermé (aucune cotation en ce moment). Choisis un indice de volatilité ou lance le scan.");if(!(amt>0)||!(sec>=15))return alert("Montant > 0 et temps ≥ 15 secondes.");
   if(L.type==="real"&&!confirm("COMPTE RÉEL : un vrai trade de "+amt+" "+L.cur+" va être placé. Continuer ?"))return;
   send({proposal:1,amount:amt,basis:"stake",contract_type:dir=="ACHAT"?"CALL":"PUT",currency:L.cur,duration:sec,duration_unit:"s",underlying_symbol:SYMS[i]},m=>{
    if(m.error)return note("Erreur : "+m.error.message);
@@ -126,7 +129,8 @@ function trade(dir){const amt=+$("amt").value,sec=Math.round(+$("sec").value),i=
  if(!(amt>0)||amt>bal||!(sec>=5))return alert("Vérifiez le montant (≤ solde) et le temps (≥ 5 s).");
  bal-=amt;trades.push({i,dir,amt,sec,entry:P[i].p,end:Date.now()+sec*1000,open:true});render()}
 function scan(){const b=$("scan");b.innerHTML="Analyse…";b.disabled=true;
- setTimeout(()=>{const best=P.filter(p=>!p.closed).map(analyse).sort((a,b)=>Math.abs(b.sc)-Math.abs(a.sc))[0];
+ setTimeout(()=>{const ok=P.filter(fresh);if(!ok.length){note("Aucun marché actif pour le moment, réessaie dans quelques secondes.");b.innerHTML="<i>AI</i>SCAN";b.disabled=false;return}
+  const best=ok.map(analyse).sort((a,b)=>Math.abs(b.sc)-Math.abs(a.sc))[0];
   cur=P.indexOf(best.p);$("pair").value=cur;setIc();const sec=live?(best.vol>0.0004?15:30):(best.vol>0.00012?15:best.vol>0.00008?30:60);$("sec").value=Math.max(sec,live?15:5);
   note(`Meilleure paire : <b>${best.p.n}</b><br>Signal : <b class="${best.dir=="ACHAT"?"u":"d"}">${best.dir=="ACHAT"?"▲ ACHAT":"▼ VENTE"}</b> pour <b>${$("sec").value} secondes</b><br>Indice : ${best.conf}/100 · RSI ${best.r.toFixed(0)}<br><small style="color:#8b97b3">Indicateur technique, pas une certitude.</small>`);
   b.innerHTML="<i>AI</i>SCAN";b.disabled=false;draw()},900)}
@@ -136,14 +140,14 @@ function errTxt(j){return(j&&j.errors&&j.errors[0]&&j.errors[0].message)||"refus
 function cmsg(t,e){$("cm").textContent=t;$("cm").className="cm"+(e?" e":"")}
 function onMsg(ev){let m;try{m=JSON.parse(ev.data)}catch(e){return}
  if(m.req_id&&L.reqs[m.req_id]&&m.msg_type!=="proposal_open_contract"&&m.msg_type!=="tick"){const cb=L.reqs[m.req_id];delete L.reqs[m.req_id];return cb(m)}
- if(m.msg_type==="tick"&&m.tick){const p=P.find(q=>q.sym===m.tick.symbol);if(p){p.p=+m.tick.quote;p.h.push(p.p);if(p.h.length>150)p.h.shift()}}
+ if(m.msg_type==="tick"&&m.tick){const p=P.find(q=>q.sym===m.tick.symbol);if(p){p.lt=Date.now();p.p=+m.tick.quote;p.h.push(p.p);if(p.h.length>150)p.h.shift()}}
  else if(m.msg_type==="balance"&&m.balance){L.cur=m.balance.currency||L.cur;bal=+m.balance.balance;L.balOk=true;$("bs").textContent=badge()}
  else if(m.msg_type==="proposal_open_contract"&&m.proposal_open_contract){const c=m.proposal_open_contract,t=trades.find(x=>x.cid===c.contract_id);
   if(t){t.lp=+c.profit;if(c.is_sold){t.open=false;t.net=+c.profit;t.win=t.net>0;if(m.subscription&&m.subscription.id)send({forget:m.subscription.id})}}}}
 function badge(){return live?(L.type==="real"?"RÉEL · ":"DÉMO · ")+L.acc+" · "+L.cur:"Simulation · USD"}
 function setBadge(){$("bs").textContent=badge();$("bs").className=live?(L.type==="real"?"rl":"dm"):"";$("wal").className="wal"+(live&&L.type==="real"?" real":"")}
 function liveInit(){send({forget_all:"ticks"});P.forEach((p,i)=>send({ticks_history:SYMS[i],count:150,end:"latest",style:"ticks"},m=>{
- if(m.history){p.closed=false;p.h=m.history.prices.map(Number);p.p=p.h[p.h.length-1];send({ticks:SYMS[i],subscribe:1})}else p.closed=true}))}
+ if(m.history){p.lt=0;p.h=m.history.prices.map(Number);p.p=p.h[p.h.length-1];send({ticks:SYMS[i],subscribe:1})}}))}
 function goSim(msg){try{if(L.ws)L.ws.close()}catch(e){}L.ws=null;const was=live;live=false;trades=[];bal=50000;setBadge();
  $("cOff").style.display="none";$("cGo").style.display="block";render();draw();if(was)cmsg(msg||"Déconnecté : retour en simulation.")}
 async function connect(){if(live||connecting)return;
@@ -178,7 +182,7 @@ $("scan").onclick=scan;$("stop").onclick=stopAll;$("buy").onclick=()=>trade("ACH
 $("pair").onchange=e=>{cur=+e.target.value;setIc();$("res").style.display="none";draw()};$("amt").oninput=upd;$("sec").oninput=draw;
 setInterval(()=>{const now=Date.now();
  if(!live){P.forEach(step);trades.forEach(t=>{if(t.open&&now>=t.end){t.open=false;const p=P[t.i].p;t.win=t.dir=="ACHAT"?p>t.entry:p<t.entry;if(t.win)bal+=t.amt*(1+PAY);else if(p===t.entry)bal+=t.amt}})}
- draw();render()},500);
+ draw();render();lab()},500);
 setInterval(()=>{if(live)send({ping:1})},30000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&live&&(!L.ws||L.ws.readyState!==1))goSim("Connexion perdue : retour en simulation.");if(!document.hidden)autoConnect()});
 function autoConnect(){if(!live&&!connecting&&$("cTok").value&&$("cApp").value&&document.querySelector("input[name=ct]:checked").value==="demo")connect()}
