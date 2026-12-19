@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Claude AI</title>
+<style>
+:root{--bg:#12182b;--card:#1b2338;--pill:#252f49;--tx:#e8edf7;--mut:#8b97b3;--up:#2fa84a;--dn:#f23a2e}
+*{box-sizing:border-box}html,body{margin:0;background:#0f1527;color:var(--tx);font:15px system-ui,sans-serif}
+.app{max-width:520px;margin:auto;position:relative;background:linear-gradient(#141b30,#0f1527);padding-bottom:env(safe-area-inset-bottom)}
+.hd{display:flex;align-items:center;gap:8px;padding:10px;border-bottom:1px solid #222c47}
+.av{width:38px;height:38px;border-radius:50%;border:3px solid #2fa84a;background:#3a4560;flex:none}
+.bal{flex:1;border:1px solid #2c3858;border-radius:10px;padding:4px 10px;text-align:center;position:relative}
+.bal small{position:absolute;top:-8px;left:10px;background:#141b30;padding:0 4px;font-size:10px;color:var(--mut)}.bal b{font-size:18px}
+.wal{width:42px;height:38px;border-radius:9px;background:#0d6b3a;font-size:18px;flex:none}.wal.real{background:#a3162c}
+.pr{padding:10px 10px 0;position:absolute;z-index:2;width:66%}
+.pill{background:var(--pill);border-radius:10px;padding:0 10px;height:40px;display:flex;align-items:center}
+.ic{display:flex;margin-right:8px;flex:none}.ic span{width:30px;height:30px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:19px;border:2px solid #252f49}.ic span+span{margin-left:-12px}.ic .v{background:linear-gradient(135deg,#7c4dff,#13b6ff);color:#fff;font-size:11px;font-weight:700}.bal small.dm{color:#4ccf6a}.bal small.rl{color:#ff5a4e;font-weight:700}
+.pill select{background:none;border:0;color:var(--tx);font-size:16px;width:100%;appearance:none;outline:0}
+.stage{position:relative;height:400px;background:radial-gradient(circle at 30% 80%,#26385f 0,transparent 60%),linear-gradient(#18213a,#10172b);overflow:hidden}
+canvas{position:absolute;inset:0;width:100%;height:100%}
+.bar{display:flex;align-items:center;gap:6px;padding:0 10px;margin-top:-26px;position:relative;font-size:11px}
+.bar span:first-child{color:#4ccf6a}.bar span:last-child{color:var(--dn)}
+.track{flex:1;height:9px;border-radius:5px;background:linear-gradient(90deg,#c62828,#8e1b1b);overflow:hidden}.track i{display:block;height:100%;background:#2fa84a}
+.panel{background:var(--card);margin:6px 10px 0;border-radius:12px;padding:12px}
+.row{display:flex;gap:10px}.row>div{flex:1}label{font-size:13px;color:var(--mut);display:block;margin-bottom:4px}
+.inp{display:flex;align-items:center;border:1px solid #2c3858;border-radius:10px;background:#141b30;padding:0 10px}
+.inp input{background:none;border:0;color:var(--tx);font-size:17px;font-weight:600;padding:12px 0;width:100%;outline:0}
+.pay{display:flex;justify-content:space-between;align-items:center;border:1px dashed #34415f;border-radius:10px;padding:6px 12px;margin:10px 0;color:var(--mut);font-size:14px}
+.pay b{color:#4ccf6a;font-size:26px}.pay div{line-height:1.3}
+.btns{display:flex;gap:10px;align-items:stretch}
+button{border:0;color:#fff;font-weight:700;cursor:pointer}
+.sq{width:80px;height:60px;border-radius:10px;font-size:26px;flex:none}#buy{background:var(--up)}#sell{background:var(--dn)}
+#scan{flex:1;border-radius:12px;background:linear-gradient(90deg,#1e8ff0,#13b6ff);font-size:19px;box-shadow:0 0 18px #1e8ff088;display:flex;align-items:center;justify-content:center;gap:8px}
+#scan i{background:#fff;color:#1e8ff0;border-radius:50%;width:34px;height:34px;display:grid;place-items:center;font-style:normal;font-size:17px}
+#stop{width:100%;margin-top:10px;padding:9px;border-radius:10px;background:#4b5671;font-size:13px}#stop:disabled{opacity:.5}
+.res{display:none;margin-top:10px;background:#141b30;border-radius:10px;padding:10px;font-size:14px;line-height:1.5}.u{color:#4ccf6a}.d{color:#ff5a4e}
+.hist{padding:8px 14px;font-size:13px}.hist div{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #222c47}.w{color:#4ccf6a}.l{color:#ff5a4e}
+.warn{font-size:11px;color:var(--mut);padding:8px 14px 14px;line-height:1.4}
+.ov{position:fixed;inset:0;background:rgba(5,8,14,.85);display:none;align-items:center;justify-content:center;padding:16px;z-index:5}.ov.show{display:flex}
+.cd{width:100%;max-width:340px;background:#0d1322;border:1px solid #1d2740;border-radius:18px;padding:14px;max-height:92vh;overflow:auto}
+.cd h3{margin:0 0 10px;display:flex;justify-content:space-between;font-size:16px}.cd h3 button{background:none;font-size:17px;color:var(--mut)}
+.cd .l{font-size:13px;font-weight:700;margin-bottom:5px}
+.cn{width:100%;background:#080d19;color:#fff;border:1px solid #1d2740;border-radius:11px;padding:10px 12px;font-size:14px;margin-bottom:10px;outline:0}
+.ty{display:flex;gap:14px;font-size:13px;margin:4px 0 10px}
+.ck{display:none;gap:8px;font-size:12px;color:#ff8da1;margin-bottom:10px;line-height:1.4}
+.cm{font-size:12px;min-height:16px;margin-bottom:8px;color:#8fe0c4}.cm.e{color:#ff8da1}
+.go{width:100%;padding:12px;border-radius:12px;background:linear-gradient(90deg,#5b5ef4,#2f86ff);font-size:14px}
+.off{width:100%;padding:11px;border-radius:12px;background:#10172b;border:1px solid #2e3a66;color:#7f87ff;font-size:14px;margin-top:8px;display:none}
+.nt{font-size:10px;color:#a9894a;margin-top:9px;line-height:1.4;text-align:center}
+</style></head><body><div class="app">
+<div class="hd"><div class="av"></div><div class="bal"><small id="bs">Simulation · USD</small><b id="bal">50 000,00</b></div><button class="wal" id="wal">⚙</button></div>
+<div class="pr"><div class="pill"><div class="ic" id="ic"></div><select id="pair"></select></div></div>
+<div class="stage"><canvas id="c"></canvas></div>
+<div class="bar"><span id="bp">50%</span><div class="track"><i id="pb" style="width:50%"></i></div><span id="sp">50%</span></div>
+<div class="panel">
+<div class="row"><div><label>Temps (secondes)</label><div class="inp"><input id="sec" type="number" min="5" max="300" value="30">⏱</div></div><div><label>Montant</label><div class="inp"><input id="amt" type="number" min="1" value="10">$</div></div></div>
+<div class="pay"><div>Paiement<br><span id="pay">$17.80</span></div><b>+78%</b><div style="text-align:right">Profit<br><span id="prof">+$7.80</span></div></div>
+<div class="btns"><button class="sq" id="buy">↗</button><button id="scan"><i>AI</i>SCAN</button><button class="sq" id="sell">↘</button></div>
+<button id="stop" disabled>⏹ Stop (aucun trade en cours)</button>
+<div class="res" id="res"></div></div>
+<div class="hist" id="hist"></div>
+<p class="warn">Aucun scan ne prédit quelques secondes de marché. Les indices synthétiques Deriv sont aléatoires par conception. Avec +78 % de gain contre 100 % de perte, il faut gagner plus de 56 % des trades pour ne pas perdre. Le compte réel peut te faire perdre tout ton capital.</p>
+</div>
+<div class="ov" id="ov"><div class="cd">
+<h3>Connexion Deriv <button id="xc">✕</button></h3>
+<div class="l">App ID</div><input class="cn" id="cApp" inputmode="numeric" autocomplete="off" placeholder="ID de ton application">
+<div class="l">Token (PAT)</div><input class="cn" id="cTok" type="password" autocomplete="off" placeholder="Personal Access Token">
+<div class="l">ID du compte (facultatif)</div><input class="cn" id="cAcc" autocomplete="off" placeholder="Laisse vide pour choisir automatiquement">
+<div class="ty"><label><input type="radio" name="ct" value="demo" checked> Compte démo</label><label><input type="radio" name="ct" value="real"> Compte réel</label></div>
+<label class="ck" id="ckw"><input type="checkbox" id="cOk"> Je comprends que le robot utilisera de l'argent réel et que je peux tout perdre.</label>
+<div class="cm" id="cm"></div>
+<button class="go" id="cGo">Connecter</button><button class="off" id="cOff">Déconnecter (retour simulation)</button>
+<div class="nt">Compte démo : mémorisé sur ce téléphone (mêmes identifiants que Awa AI et Pro AI). Compte réel : jamais mémorisé. Crée le token avec le droit « Trade » seulement, jamais « Paiement/Retrait ».</div>
+</div></div>
+<script>
+const PAY=.78,API="https://api.derivws.com";
+const FL={EUR:"🇪🇺",USD:"🇺🇸",GBP:"🇬🇧",JPY:"🇯🇵",AUD:"🇦🇺",CAD:"🇨🇦"};
+const MK=[["Volatilité 10","R_10","10"],["Volatilité 25","R_25","25"],["Volatilité 50","R_50","50"],["Volatilité 75","R_75","75"],["Volatilité 100","R_100","100"],["Volatilité 10 (1s)","1HZ10V","10"],["Volatilité 25 (1s)","1HZ25V","25"],["Volatilité 50 (1s)","1HZ50V","50"],["Volatilité 75 (1s)","1HZ75V","75"],["Volatilité 100 (1s)","1HZ100V","100"],["EUR/USD","frxEURUSD",1.0576],["GBP/USD","frxGBPUSD",1.27],["USD/JPY","frxUSDJPY",148.3],["AUD/USD","frxAUDUSD",0.651],["EUR/GBP","frxEURGBP",0.857],["USD/CAD","frxUSDCAD",1.36]];
+const P=MK.map(([n,sym,x])=>{const fx=typeof x==="number";return{n,sym,p:fx?x:1000+Math.random()*5000,h:[],v:0,tag:fx?"":x,fl:fx?[FL[n.slice(0,3)],FL[n.slice(4)]]:null}});
+const SYMS=P.map(p=>p.sym),dp=v=>v>500?2:v>20?3:5;
+let cur=2,bal=50000,trades=[],live=false,connecting=false;
+const L={ws:null,type:"demo",acc:"",cur:"USD",rid:1,reqs:{}};
+const $=id=>document.getElementById(id);
+$("pair").innerHTML=P.map((p,i)=>`<option value="${i}">${p.n} ▾</option>`).join("");$("pair").value=cur;
+function step(p){const s=p.p*0.00012;p.v=p.v*0.9+(Math.random()-0.5)*s*2;p.p+=p.v;p.h.push(p.p);if(p.h.length>150)p.h.shift()}
+P.forEach(p=>{for(let i=0;i<150;i++)step(p)});
+function ema(a,k){let e=a[0];const m=2/(k+1);for(const x of a)e=x*m+e*(1-m);return e}
+function rsi(a,n=14){let g=0,l=0;for(let i=a.length-n;i<a.length;i++){const d=a[i]-a[i-1];d>0?g+=d:l-=d}return l===0?100:100-100/(1+g/l)}
+function analyse(p){const h=p.h;if(h.length<62)return{p,sc:0,r:50,vol:0,dir:"ACHAT",conf:50};const last=h[h.length-1],r=rsi(h),f=ema(h.slice(-30),5),s=ema(h.slice(-60),20),mom=(last-h[h.length-11])/last;
+ const sc=(f-s)/last*4000+mom*3000+(r<30?25:r>70?-25:0);
+ const vol=Math.sqrt(h.slice(-20).reduce((t,x,i,a)=>i?t+Math.pow((x-a[i-1])/x,2):t,0)/19);
+ return{p,sc,r,vol,dir:sc>=0?"ACHAT":"VENTE",conf:Math.min(95,Math.round(50+Math.abs(sc)/3))}}
+function draw(){const c=$("c"),r=c.getBoundingClientRect(),d=devicePixelRatio||1;c.width=r.width*d;c.height=r.height*d;
+ const x=c.getContext("2d");x.scale(d,d);const W=r.width,H=r.height,h=P[cur].h.slice(-80);if(h.length<2)return;
+ const mn=Math.min(...h),mx=Math.max(...h),rg=(mx-mn)||1e-9,E=W*.66,X=i=>i/(h.length-1)*E,Y=v=>H-50-(v-mn)/rg*(H-190);
+ x.font="13px system-ui";x.textAlign="right";x.fillStyle="#8b97b3";x.strokeStyle="#ffffff12";x.lineWidth=1;
+ for(let i=0;i<5;i++){const v=mn+rg*i/4,y=Y(v);x.beginPath();x.moveTo(0,y);x.lineTo(W,y);x.stroke();x.fillText(v.toFixed(dp(v)),W-6,y-4)}
+ x.beginPath();h.forEach((v,i)=>i?x.lineTo(X(i),Y(v)):x.moveTo(X(i),Y(v)));x.strokeStyle="#4673b8";x.lineWidth=2.5;x.stroke();
+ x.lineTo(E,H);x.lineTo(0,H);const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,"#4673b855");g.addColorStop(1,"#4673b808");x.fillStyle=g;x.fill();
+ const l=h[h.length-1],ly=Y(l);x.strokeStyle="#4a8cff88";x.beginPath();x.moveTo(0,ly);x.lineTo(W,ly);x.stroke();
+ trades.filter(t=>t.open&&t.i===cur).forEach(t=>{x.strokeStyle=t.dir=="ACHAT"?"#2fa84a":"#f23a2e";x.setLineDash([6,6]);x.beginPath();x.moveTo(0,Y(t.entry));x.lineTo(W-70,Y(t.entry));x.stroke();x.setLineDash([])});
+ x.strokeStyle="#4a8cff55";x.beginPath();x.moveTo(E+22,0);x.lineTo(E+22,H);x.stroke();x.fillStyle="#dfe6f5";x.fillRect(E+22,50,26,18);
+ x.textAlign="left";x.fillStyle="#8b97b3";x.font="15px system-ui";x.fillText("Délai d'expiration",E+34,92);
+ x.fillText(new Date(Date.now()+(+$("sec").value||0)*1000).toLocaleTimeString("fr-FR"),E+34,112);
+ x.font="12px system-ui";x.fillText(new Date().toLocaleTimeString("fr-FR"),10,118);
+ x.fillStyle="#2a6fd6";x.beginPath();x.roundRect(W-80,ly-13,78,26,5);x.fill();x.fillStyle="#fff";x.font="bold 13px system-ui";x.textAlign="center";x.fillText(l.toFixed(dp(l)),W-41,ly+5);
+ x.fillStyle="#1fa0ff";x.beginPath();x.arc(E,ly,6,0,7);x.fill();
+ if(live&&!fresh(P[cur])){x.fillStyle="#ffffffcc";x.font="bold 16px system-ui";x.textAlign="center";x.fillText("Marché fermé : aucune cotation",E/2,H/2)}
+ const a=analyse(P[cur]),b=Math.round(Math.max(5,Math.min(95,50+a.sc/2)));$("pb").style.width=b+"%";$("bp").textContent=b+"%";$("sp").textContent=(100-b)+"%"}
+function setIc(){const p=P[cur];$("ic").innerHTML=p.fl?`<span>${p.fl[0]}</span><span>${p.fl[1]}</span>`:`<span class="v">${p.tag}</span>`+(p.sym[0]=="1"?'<span class="v" style="background:#1fa0ff">1s</span>':"")}
+function fresh(p){return !live||Date.now()-(p.lt||0)<15000}
+function lab(){P.forEach((p,i)=>{const o=$("pair").options[i],t=p.n+(fresh(p)?"":" · fermé")+" ▾";if(o&&o.text!==t)o.text=t})}
+function money(v){return v.toLocaleString("fr-FR",{minimumFractionDigits:2,maximumFractionDigits:2})}
+function upd(){const a=+$("amt").value||0;$("pay").textContent="$"+(a*(1+PAY)).toFixed(2);$("prof").textContent="+$"+(a*PAY).toFixed(2)}
+function note(t){const r=$("res");r.style.display="block";r.innerHTML=t}
+function cashNet(t){if(t.cid)return t.lp||0;const p=P[t.i].p,w=t.dir=="ACHAT"?p>t.entry:p<t.entry;return w?t.amt*PAY*.5:-t.amt*.5}
+function stopAll(){trades.forEach(t=>{if(!t.open)return;if(t.cid){send({sell:t.cid,price:0});return}
+ const n=cashNet(t);t.open=false;t.net=n;t.win=n>0;bal+=t.amt+n});render();draw()}
+function render(){$("bal").textContent=live&&!L.balOk?"…":money(bal)+(live?" "+L.cur:"");const op=trades.filter(t=>t.open),sb=$("stop");sb.disabled=!op.length;
+ if(op.length){const n=op.reduce((s,t)=>s+cashNet(t),0);sb.textContent="⏹ Stop : "+(n>=0?"gain +":"perte -")+"$"+Math.abs(n).toFixed(2)}else sb.textContent="⏹ Stop (aucun trade en cours)";
+ $("hist").innerHTML=trades.slice().reverse().slice(0,8).map(t=>{const n=t.net!==undefined?t.net:t.win?t.amt*PAY:-t.amt;return`<div><span>${P[t.i].n} · ${t.dir} · ${t.sec}s · $${t.amt}</span><span class="${t.open?"":t.win?"w":"l"}">${t.open?Math.max(0,Math.ceil((t.end-Date.now())/1000))+"s…":(n>=0?"+":"-")+"$"+Math.abs(n).toFixed(2)}</span></div>`}).join("")}
+function trade(dir){const amt=+$("amt").value,sec=Math.round(+$("sec").value),i=cur;
+ if(live)return liveTrade(dir,i,amt,sec);
+ if(!(amt>0)||amt>bal||!(sec>=5))return alert("Vérifiez le montant (≤ solde) et le temps (≥ 5 s).");
+ bal-=amt;trades.push({i,dir,amt,sec,entry:P[i].p,end:Date.now()+sec*1000,open:true});render()}
+function liveTrade(dir,i,amt,sec){
+ if(!fresh(P[i]))return alert("Ce marché est fermé (aucune cotation en ce moment). Choisis un indice de volatilité ou lance le scan.");
+ if(!(amt>0)||!(sec>=15))return alert("Montant > 0 et temps ≥ 15 secondes.");
+ if(L.type==="real"&&!confirm("COMPTE RÉEL : un vrai trade de "+amt+" "+L.cur+" va être placé. Continuer ?"))return;
+ place(dir,i,amt,sec,"s",0)}
+function place(dir,i,amt,d,u,orig){
+ const est=u==="t"?d*(SYMS[i][0]=="1"?1:2):d;
+ send({proposal:1,amount:amt,basis:"stake",contract_type:dir=="ACHAT"?"CALL":"PUT",currency:L.cur,duration:d,duration_unit:u,underlying_symbol:SYMS[i]},m=>{
+  if(m.error){if(!orig&&u==="s"&&/duration/i.test(m.error.message))return place(dir,i,amt,5,"t",d);return note("Erreur : "+m.error.message)}
+  send({buy:m.proposal.id,price:amt},b=>{if(b.error)return note("Erreur : "+b.error.message);
+   const t={i,dir,amt,sec:est,entry:P[i].p,end:Date.now()+est*1000,open:true,cid:b.buy.contract_id,lp:0};trades.push(t);
+   if(orig)note("La durée de "+orig+" s n'est pas proposée sur ce marché : trade placé sur 5 ticks (environ "+est+" s).");
+   send({proposal_open_contract:1,contract_id:t.cid,subscribe:1});render()})})}
+function scan(){const b=$("scan");b.innerHTML="Analyse…";b.disabled=true;
+ setTimeout(()=>{const ok=P.filter(fresh);if(!ok.length){note("Aucun marché actif pour le moment, réessaie dans quelques secondes.");b.innerHTML="<i>AI</i>SCAN";b.disabled=false;return}
+  const best=ok.map(analyse).sort((a,b)=>Math.abs(b.sc)-Math.abs(a.sc))[0];
+  cur=P.indexOf(best.p);$("pair").value=cur;setIc();const sec=live?(best.vol>0.0004?15:30):(best.vol>0.00012?15:best.vol>0.00008?30:60);$("sec").value=Math.max(sec,live?15:5);
+  note(`Meilleure paire : <b>${best.p.n}</b><br>Signal : <b class="${best.dir=="ACHAT"?"u":"d"}">${best.dir=="ACHAT"?"▲ ACHAT":"▼ VENTE"}</b> pour <b>${$("sec").value} secondes</b><br>Indice : ${best.conf}/100 · RSI ${best.r.toFixed(0)}<br><small style="color:#8b97b3">Indicateur technique, pas une certitude.</small>`);
+  b.innerHTML="<i>AI</i>SCAN";b.disabled=false;draw()},900)}
+/* ===== Connexion Deriv (même système qu'Awa AI : OTP + WebSocket) ===== */
+function send(o,cb){if(!L.ws||L.ws.readyState!==1)return false;const id=L.rid++;o.req_id=id;if(cb)L.reqs[id]=cb;L.ws.send(JSON.stringify(o));return true}
+function errTxt(j){return(j&&j.errors&&j.errors[0]&&j.errors[0].message)||"refusé par Deriv"}
+function cmsg(t,e){$("cm").textContent=t;$("cm").className="cm"+(e?" e":"")}
+function onMsg(ev){let m;try{m=JSON.parse(ev.data)}catch(e){return}
+ if(m.req_id&&L.reqs[m.req_id]&&m.msg_type!=="proposal_open_contract"&&m.msg_type!=="tick"){const cb=L.reqs[m.req_id];delete L.reqs[m.req_id];return cb(m)}
+ if(m.msg_type==="tick"&&m.tick){const p=P.find(q=>q.sym===m.tick.symbol);if(p){p.lt=Date.now();p.p=+m.tick.quote;p.h.push(p.p);if(p.h.length>150)p.h.shift()}}
+ else if(m.msg_type==="balance"&&m.balance){L.cur=m.balance.currency||L.cur;bal=+m.balance.balance;L.balOk=true;$("bs").textContent=badge()}
+ else if(m.msg_type==="proposal_open_contract"&&m.proposal_open_contract){const c=m.proposal_open_contract,t=trades.find(x=>x.cid===c.contract_id);
+  if(t){t.lp=+c.profit;if(c.is_sold){t.open=false;t.net=+c.profit;t.win=t.net>0;if(m.subscription&&m.subscription.id)send({forget:m.subscription.id})}}}}
+function badge(){return live?(L.type==="real"?"RÉEL · ":"DÉMO · ")+L.acc+" · "+L.cur:"Simulation · USD"}
+function setBadge(){$("bs").textContent=badge();$("bs").className=live?(L.type==="real"?"rl":"dm"):"";$("wal").className="wal"+(live&&L.type==="real"?" real":"")}
+function liveInit(){send({forget_all:"ticks"});P.forEach((p,i)=>send({ticks_history:SYMS[i],count:150,end:"latest",style:"ticks"},m=>{
+ if(m.history){p.lt=0;p.h=m.history.prices.map(Number);p.p=p.h[p.h.length-1];send({ticks:SYMS[i],subscribe:1})}}))}
+function goSim(msg){try{if(L.ws)L.ws.close()}catch(e){}L.ws=null;const was=live;live=false;trades=[];bal=50000;setBadge();
+ $("cOff").style.display="none";$("cGo").style.display="block";render();draw();if(was)cmsg(msg||"Déconnecté : retour en simulation.")}
+async function connect(){if(live||connecting)return;
+ const app=$("cApp").value.trim(),tok=$("cTok").value.trim();let acc=$("cAcc").value.trim();const type=document.querySelector("input[name=ct]:checked").value;
+ if(!app||!tok)return cmsg("Renseigne l'App ID et le token.",1);
+ if(type==="real"&&!$("cOk").checked)return cmsg("Coche la confirmation pour utiliser un compte réel.",1);
+ connecting=true;$("cGo").disabled=true;cmsg("Connexion…");
+ const H={"Authorization":"Bearer "+tok,"Deriv-App-ID":app,"Content-Type":"application/json"};
+ try{
+  if(!acc){const r=await fetch(API+"/trading/v1/options/accounts",{headers:H}),j=await r.json();
+   if(!r.ok)throw new Error("liste des comptes refusée ("+r.status+") : "+errTxt(j));
+   const list=Array.isArray(j.data)?j.data:((j.data&&j.data.accounts)||j.accounts||[]),idOf=x=>x.account_id||x.loginid||x.id||"",
+    isReal=x=>/real/i.test(x.account_type||"")||/^(CR|MF|MLT|MX|ROT)/i.test(idOf(x)),isDemo=x=>/demo|virtual/i.test(x.account_type||"")||/^(VRT|DOT)/i.test(idOf(x)),
+    a=list.filter(type==="demo"?isDemo:isReal)[0];acc=a&&idOf(a);
+   if(!acc)throw new Error("aucun compte "+(type==="demo"?"démo":"réel")+" trouvé : saisis l'ID du compte à la main")}
+  const o=await fetch(API+"/trading/v1/options/accounts/"+encodeURIComponent(acc)+"/otp",{method:"POST",headers:H}),oj=await o.json();
+  if(!o.ok)throw new Error("OTP refusé ("+o.status+") : "+errTxt(oj));
+  const url=oj.data&&oj.data.url;if(!url)throw new Error("pas d'URL WebSocket reçue");
+  if((type==="demo")!==(url.indexOf("/ws/demo")>=0))throw new Error("ce compte ne correspond pas au mode "+(type==="demo"?"démo":"réel")+" : connexion annulée par sécurité");
+  const ws=new WebSocket(url);
+  ws.onopen=()=>{L.ws=ws;L.acc=acc;L.type=type;live=true;connecting=false;trades=[];L.balOk=false;
+   if(type==="demo"){try{const v=JSON.stringify({t:tok,a:app});localStorage.setItem("dash_demo",v);localStorage.setItem("pai_cred",v)}catch(e){}}
+   send({balance:1,subscribe:1});liveInit();setBadge();$("cGo").style.display="none";$("cGo").disabled=false;$("cOff").style.display="block";
+   cmsg("Connecté au compte "+(type==="real"?"réel ":"démo ")+acc+".");setTimeout(()=>$("ov").classList.remove("show"),900)};
+  ws.onmessage=onMsg;ws.onerror=()=>{connecting=false;$("cGo").disabled=false;cmsg("Erreur de connexion WebSocket.",1)};
+  ws.onclose=()=>{if(live)goSim("Connexion perdue : retour en simulation.")}
+ }catch(e){connecting=false;$("cGo").disabled=false;cmsg("Échec : "+e.message+". (Si le message parle de CORS, l'API bloque les appels depuis le navigateur.)",1)}}
+try{const c=JSON.parse(localStorage.getItem("dash_demo")||localStorage.getItem("pai_cred")||"null");if(c&&c.t&&c.a){$("cTok").value=c.t;$("cApp").value=c.a}}catch(e){}
+$("wal").onclick=()=>$("ov").classList.add("show");$("xc").onclick=()=>$("ov").classList.remove("show");$("cGo").onclick=connect;$("cOff").onclick=()=>goSim();
+document.querySelectorAll("input[name=ct]").forEach(r=>r.onchange=()=>{$("ckw").style.display=r.value==="real"&&r.checked?"flex":"none"});
+$("scan").onclick=scan;$("stop").onclick=stopAll;$("buy").onclick=()=>trade("ACHAT");$("sell").onclick=()=>trade("VENTE");
+$("pair").onchange=e=>{cur=+e.target.value;setIc();$("res").style.display="none";draw()};$("amt").oninput=upd;$("sec").oninput=draw;
+setInterval(()=>{const now=Date.now();
+ if(!live){P.forEach(step);trades.forEach(t=>{if(t.open&&now>=t.end){t.open=false;const p=P[t.i].p;t.win=t.dir=="ACHAT"?p>t.entry:p<t.entry;if(t.win)bal+=t.amt*(1+PAY);else if(p===t.entry)bal+=t.amt}})}
+ draw();render();lab()},500);
+setInterval(()=>{if(live)send({ping:1})},30000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&live&&(!L.ws||L.ws.readyState!==1))goSim("Connexion perdue : retour en simulation.");if(!document.hidden)autoConnect()});
+function autoConnect(){if(!live&&!connecting&&$("cTok").value&&$("cApp").value&&document.querySelector("input[name=ct]:checked").value==="demo")connect()}
+setIc();upd();draw();render();autoConnect();
+</script></body></html>
