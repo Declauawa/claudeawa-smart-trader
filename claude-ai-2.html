@@ -51,7 +51,7 @@ button{border:0;color:#fff;font-weight:700;cursor:pointer}
 <div class="stage"><canvas id="c"></canvas><div class="pr"><div class="pill"><div class="ic" id="ic"></div><select id="pair"></select></div></div></div>
 <div class="bar"><span id="bp">50%</span><div class="track"><i id="pb" style="width:50%"></i></div><span id="sp">50%</span></div>
 <div class="panel">
-<div class="row"><div><label>Temps (secondes)</label><div class="inp"><input id="sec" type="number" min="5" max="300" value="30">⏱</div></div><div><label>Montant</label><div class="inp"><input id="amt" type="number" min="1" value="10">$</div></div></div>
+<div class="row"><div><label>Temps (secondes)</label><div class="inp"><input id="sec" type="number" min="5" max="300" value="30">⏱</div></div><div><label id="lm">Montant</label><div class="inp"><input id="amt" type="number" min="1" value="10">$</div></div></div>
 <div class="pay"><div>Paiement<br><span id="pay">$17.80</span></div><b>+78%</b><div style="text-align:right">Profit<br><span id="prof">+$7.80</span></div></div>
 <div class="btns"><button class="sq" id="buy">↗</button><button id="scan"><i>AI</i>SCAN</button><button class="sq" id="sell">↘</button></div>
 <button id="stop" disabled>⏹ Stop (aucun trade en cours)</button>
@@ -120,9 +120,12 @@ function autoLock(){trades.forEach(t=>{if(!t.open||t.lk)return;
   if(t.cid){send({sell:t.cid,price:0},m=>{if(m.error){t.lk=0;note("Vente automatique refusée par Deriv : "+m.error.message)}})}
   else{t.open=false;t.net=n;t.win=true;bal+=t.amt+n}}
  else if(n<=0)t.pk=0;else if(n>pk)t.pk=n})}
-function render(){$("bal").textContent=live&&!L.balOk?"…":money(bal)+(live?" "+L.cur:"");const op=trades.filter(t=>t.open),sb=$("stop");sb.disabled=!op.length;
+function render(){const am=+$("amt").value||0,pc=bal>0?am/bal*100:0;$("lm").innerHTML="Montant · <span style=\"color:"+(pc>5?"#ff5a4e":"#4ccf6a")+"\">"+pc.toFixed(1)+"% du solde</span>";
+ $("bal").textContent=live&&!L.balOk?"…":money(bal)+(live?" "+L.cur:"");const op=trades.filter(t=>t.open),sb=$("stop");sb.disabled=!op.length;
  if(op.length){const n=op.reduce((s,t)=>s+cashNet(t),0);sb.textContent="⏹ Stop : "+(n>=0?"gain +":"perte -")+"$"+Math.abs(n).toFixed(2)}else sb.textContent="⏹ Stop (aucun trade en cours)";
- $("hist").innerHTML=trades.slice().reverse().slice(0,2).map(t=>{const n=t.net!==undefined?t.net:t.win?t.amt*PAY:-t.amt;return`<div><span>${P[t.i].n} · ${t.dir} · ${t.sec}s · $${t.amt}</span><span class="${t.open?"":t.win?"w":"l"}">${t.open?Math.max(0,Math.ceil((t.end-Date.now())/1000))+"s…":(n>=0?"+":"-")+"$"+Math.abs(n).toFixed(2)}</span></div>`}).join("")}
+ const cl=trades.filter(t=>!t.open),nw=cl.filter(t=>t.win).length,tn=cl.reduce((q,t)=>q+(t.net!==undefined?t.net:t.win?t.amt*PAY:-t.amt),0),th=100/(1+PAY),wr=cl.length?nw/cl.length*100:0,
+  st=cl.length?`<div><span>${cl.length} trades · <b class="${wr>=th?"w":"l"}">${wr.toFixed(0)}%</b> gagnés (seuil ${th.toFixed(1)}%)${cl.length<30?" · peu de données":""}</span><span class="${tn>=0?"w":"l"}">${(tn>=0?"+":"-")+"$"+Math.abs(tn).toFixed(2)}</span></div>`:"";
+ $("hist").innerHTML=st+trades.slice().reverse().slice(0,2).map(t=>{const n=t.net!==undefined?t.net:t.win?t.amt*PAY:-t.amt;return`<div><span>${P[t.i].n} · ${t.dir} · ${t.sec}s · $${t.amt}</span><span class="${t.open?"":t.win?"w":"l"}">${t.open?Math.max(0,Math.ceil((t.end-Date.now())/1000))+"s…":(n>=0?"+":"-")+"$"+Math.abs(n).toFixed(2)}</span></div>`}).join("")}
 function trade(dir){const amt=+$("amt").value,sec=Math.round(+$("sec").value),i=cur;
  if(live)return liveTrade(dir,i,amt,sec);
  if(!(amt>0)||amt>bal||!(sec>=5))return alert("Vérifiez le montant (≤ solde) et le temps (≥ 5 s).");
