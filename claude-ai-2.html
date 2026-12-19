@@ -3,38 +3,38 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Claude AI</title>
 <style>
-:root{--bg:#12182b;--card:#1b2338;--pill:#252f49;--tx:#e8edf7;--mut:#8b97b3;--up:#2fa84a;--dn:#f23a2e}
-*{box-sizing:border-box}html,body{margin:0;background:#0f1527;color:var(--tx);font:15px system-ui,sans-serif}
-.app{max-width:520px;margin:auto;position:relative;background:linear-gradient(#141b30,#0f1527);padding-bottom:env(safe-area-inset-bottom)}
-.hd{display:flex;align-items:center;gap:8px;padding:10px;border-bottom:1px solid #222c47}
-.av{width:38px;height:38px;border-radius:50%;border:3px solid #2fa84a;background:#3a4560;flex:none}
-.bal{flex:1;border:1px solid #2c3858;border-radius:10px;padding:4px 10px;text-align:center;position:relative}
-.bal small{position:absolute;top:-8px;left:10px;background:#141b30;padding:0 4px;font-size:10px;color:var(--mut)}.bal b{font-size:18px}
-.wal{width:42px;height:38px;border-radius:9px;background:#0d6b3a;font-size:18px;flex:none}.wal.real{background:#a3162c}
-.pr{padding:10px 10px 0;position:absolute;z-index:2;width:66%}
-.pill{background:var(--pill);border-radius:10px;padding:0 10px;height:40px;display:flex;align-items:center}
+:root{--top:0px;--bg:#12182b;--card:#1b2338;--pill:#252f49;--tx:#e8edf7;--mut:#8b97b3;--up:#2fa84a;--dn:#f23a2e}
+*{box-sizing:border-box}html,body{height:100%;overflow:hidden;margin:0;background:#0f1527;color:var(--tx);font:15px system-ui,sans-serif}
+.app{width:100%;height:100vh;height:100dvh;margin:0;padding-top:var(--top);padding-bottom:0;position:relative;background:linear-gradient(#141b30,#0f1527);display:flex;flex-direction:column;overflow:hidden}
+.hd{flex:none;display:flex;align-items:center;gap:8px;padding:6px 10px;border-bottom:1px solid #222c47}
+.av{width:32px;height:32px;border-radius:50%;border:3px solid #2fa84a;background:#3a4560;flex:none}
+.bal{flex:1;border:1px solid #2c3858;border-radius:10px;padding:2px 10px;text-align:center;position:relative}
+.bal small{position:absolute;top:-8px;left:10px;background:#141b30;padding:0 4px;font-size:10px;color:var(--mut)}.bal b{font-size:16px}
+.wal{width:38px;height:32px;border-radius:9px;background:#0d6b3a;font-size:18px;flex:none}.wal.real{background:#a3162c}
+.pr{padding:6px 10px 0;position:absolute;top:0;left:0;z-index:2;width:66%}
+.pill{background:var(--pill);border-radius:10px;padding:0 10px;height:34px;display:flex;align-items:center}
 .ic{display:flex;margin-right:8px;flex:none}.ic span{width:30px;height:30px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:19px;border:2px solid #252f49}.ic span+span{margin-left:-12px}.ic .v{background:linear-gradient(135deg,#7c4dff,#13b6ff);color:#fff;font-size:11px;font-weight:700}.bal small.dm{color:#4ccf6a}.bal small.rl{color:#ff5a4e;font-weight:700}
 .pill select{background:none;border:0;color:var(--tx);font-size:16px;width:100%;appearance:none;outline:0}
-.stage{position:relative;height:400px;background:radial-gradient(circle at 30% 80%,#26385f 0,transparent 60%),linear-gradient(#18213a,#10172b);overflow:hidden}
+.stage{flex:1;min-height:80px;position:relative;background:radial-gradient(circle at 30% 80%,#26385f 0,transparent 60%),linear-gradient(#18213a,#10172b);overflow:hidden}
 canvas{position:absolute;inset:0;width:100%;height:100%}
-.bar{display:flex;align-items:center;gap:6px;padding:0 10px;margin-top:-26px;position:relative;font-size:11px}
+.bar{flex:none;display:flex;align-items:center;gap:6px;padding:0 10px;margin-top:-26px;position:relative;font-size:11px}
 .bar span:first-child{color:#4ccf6a}.bar span:last-child{color:var(--dn)}
 .track{flex:1;height:9px;border-radius:5px;background:linear-gradient(90deg,#c62828,#8e1b1b);overflow:hidden}.track i{display:block;height:100%;background:#2fa84a}
-.panel{background:var(--card);margin:6px 10px 0;border-radius:12px;padding:12px}
-.row{display:flex;gap:10px}.row>div{flex:1}label{font-size:13px;color:var(--mut);display:block;margin-bottom:4px}
+.panel{flex:none;background:var(--card);margin:4px 10px 0;border-radius:12px;padding:8px}
+.row{display:flex;gap:10px}.row>div{flex:1}label{font-size:11px;color:var(--mut);display:block;margin-bottom:2px}
 .inp{display:flex;align-items:center;border:1px solid #2c3858;border-radius:10px;background:#141b30;padding:0 10px}
-.inp input{background:none;border:0;color:var(--tx);font-size:17px;font-weight:600;padding:12px 0;width:100%;outline:0}
-.pay{display:flex;justify-content:space-between;align-items:center;border:1px dashed #34415f;border-radius:10px;padding:6px 12px;margin:10px 0;color:var(--mut);font-size:14px}
-.pay b{color:#4ccf6a;font-size:26px}.pay div{line-height:1.3}
+.inp input{background:none;border:0;color:var(--tx);font-size:15px;font-weight:600;padding:6px 0;width:100%;outline:0}
+.pay{display:flex;justify-content:space-between;align-items:center;border:1px dashed #34415f;border-radius:10px;padding:3px 12px;margin:6px 0;color:var(--mut);font-size:12px}
+.pay b{color:#4ccf6a;font-size:20px}.pay div{line-height:1.3}
 .btns{display:flex;gap:10px;align-items:stretch}
 button{border:0;color:#fff;font-weight:700;cursor:pointer}
-.sq{width:80px;height:60px;border-radius:10px;font-size:26px;flex:none}#buy{background:var(--up)}#sell{background:var(--dn)}
-#scan{flex:1;border-radius:12px;background:linear-gradient(90deg,#1e8ff0,#13b6ff);font-size:19px;box-shadow:0 0 18px #1e8ff088;display:flex;align-items:center;justify-content:center;gap:8px}
-#scan i{background:#fff;color:#1e8ff0;border-radius:50%;width:34px;height:34px;display:grid;place-items:center;font-style:normal;font-size:17px}
-#stop{width:100%;margin-top:10px;padding:9px;border-radius:10px;background:#4b5671;font-size:13px}#stop:disabled{opacity:.5}
-.res{display:none;margin-top:10px;background:#141b30;border-radius:10px;padding:10px;font-size:14px;line-height:1.5}.u{color:#4ccf6a}.d{color:#ff5a4e}
-.hist{padding:8px 14px;font-size:13px}.hist div{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #222c47}.w{color:#4ccf6a}.l{color:#ff5a4e}
-.warn{font-size:11px;color:var(--mut);padding:8px 14px 14px;line-height:1.4}
+.sq{width:70px;height:46px;border-radius:10px;font-size:22px;flex:none}#buy{background:var(--up)}#sell{background:var(--dn)}
+#scan{flex:1;border-radius:12px;background:linear-gradient(90deg,#1e8ff0,#13b6ff);font-size:16px;box-shadow:0 0 18px #1e8ff088;display:flex;align-items:center;justify-content:center;gap:8px}
+#scan i{background:#fff;color:#1e8ff0;border-radius:50%;width:28px;height:28px;display:grid;place-items:center;font-style:normal;font-size:14px}
+#stop{width:100%;margin-top:6px;padding:6px;border-radius:10px;background:#4b5671;font-size:12px}#stop:disabled{opacity:.5}
+.res{display:none;margin-top:6px;background:#141b30;border-radius:10px;padding:6px 8px;font-size:12px;line-height:1.35}.u{color:#4ccf6a}.d{color:#ff5a4e}
+.hist{flex:none;padding:2px 14px;font-size:12px}.hist div{display:flex;justify-content:space-between;padding:3px 0;border-bottom:1px solid #222c47}.w{color:#4ccf6a}.l{color:#ff5a4e}
+.warn{flex:none;margin:0;font-size:9px;color:var(--mut);padding:4px 14px 6px;line-height:1.3}
 .ov{position:fixed;inset:0;background:rgba(5,8,14,.85);display:none;align-items:center;justify-content:center;padding:16px;z-index:5}.ov.show{display:flex}
 .cd{width:100%;max-width:340px;background:#0d1322;border:1px solid #1d2740;border-radius:18px;padding:14px;max-height:92vh;overflow:auto}
 .cd h3{margin:0 0 10px;display:flex;justify-content:space-between;font-size:16px}.cd h3 button{background:none;font-size:17px;color:var(--mut)}
@@ -48,8 +48,7 @@ button{border:0;color:#fff;font-weight:700;cursor:pointer}
 .nt{font-size:10px;color:#a9894a;margin-top:9px;line-height:1.4;text-align:center}
 </style></head><body><div class="app">
 <div class="hd"><div class="av"></div><div class="bal"><small id="bs">Simulation · USD</small><b id="bal">50 000,00</b></div><button class="wal" id="wal">⚙</button></div>
-<div class="pr"><div class="pill"><div class="ic" id="ic"></div><select id="pair"></select></div></div>
-<div class="stage"><canvas id="c"></canvas></div>
+<div class="stage"><canvas id="c"></canvas><div class="pr"><div class="pill"><div class="ic" id="ic"></div><select id="pair"></select></div></div></div>
 <div class="bar"><span id="bp">50%</span><div class="track"><i id="pb" style="width:50%"></i></div><span id="sp">50%</span></div>
 <div class="panel">
 <div class="row"><div><label>Temps (secondes)</label><div class="inp"><input id="sec" type="number" min="5" max="300" value="30">⏱</div></div><div><label>Montant</label><div class="inp"><input id="amt" type="number" min="1" value="10">$</div></div></div>
@@ -91,17 +90,17 @@ function analyse(p){const h=p.h;if(h.length<62)return{p,sc:0,r:50,vol:0,dir:"ACH
  return{p,sc,r,vol,dir:sc>=0?"ACHAT":"VENTE",conf:Math.min(95,Math.round(50+Math.abs(sc)/3))}}
 function draw(){const c=$("c"),r=c.getBoundingClientRect(),d=devicePixelRatio||1;c.width=r.width*d;c.height=r.height*d;
  const x=c.getContext("2d");x.scale(d,d);const W=r.width,H=r.height,h=P[cur].h.slice(-80);if(h.length<2)return;
- const mn=Math.min(...h),mx=Math.max(...h),rg=(mx-mn)||1e-9,E=W*.66,X=i=>i/(h.length-1)*E,Y=v=>H-50-(v-mn)/rg*(H-190);
- x.font="13px system-ui";x.textAlign="right";x.fillStyle="#8b97b3";x.strokeStyle="#ffffff12";x.lineWidth=1;
+ const mn=Math.min(...h),mx=Math.max(...h),rg=(mx-mn)||1e-9,E=W*.66,S=H<300,TP=S?62:140,BT=S?34:50,X=i=>i/(h.length-1)*E,Y=v=>H-BT-(v-mn)/rg*(H-BT-TP);
+ x.font=(S?"11px":"13px")+" system-ui";x.textAlign="right";x.fillStyle="#8b97b3";x.strokeStyle="#ffffff12";x.lineWidth=1;
  for(let i=0;i<5;i++){const v=mn+rg*i/4,y=Y(v);x.beginPath();x.moveTo(0,y);x.lineTo(W,y);x.stroke();x.fillText(v.toFixed(dp(v)),W-6,y-4)}
  x.beginPath();h.forEach((v,i)=>i?x.lineTo(X(i),Y(v)):x.moveTo(X(i),Y(v)));x.strokeStyle="#4673b8";x.lineWidth=2.5;x.stroke();
  x.lineTo(E,H);x.lineTo(0,H);const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,"#4673b855");g.addColorStop(1,"#4673b808");x.fillStyle=g;x.fill();
  const l=h[h.length-1],ly=Y(l);x.strokeStyle="#4a8cff88";x.beginPath();x.moveTo(0,ly);x.lineTo(W,ly);x.stroke();
  trades.filter(t=>t.open&&t.i===cur).forEach(t=>{x.strokeStyle=t.dir=="ACHAT"?"#2fa84a":"#f23a2e";x.setLineDash([6,6]);x.beginPath();x.moveTo(0,Y(t.entry));x.lineTo(W-70,Y(t.entry));x.stroke();x.setLineDash([])});
- x.strokeStyle="#4a8cff55";x.beginPath();x.moveTo(E+22,0);x.lineTo(E+22,H);x.stroke();x.fillStyle="#dfe6f5";x.fillRect(E+22,50,26,18);
- x.textAlign="left";x.fillStyle="#8b97b3";x.font="15px system-ui";x.fillText("Délai d'expiration",E+34,92);
- x.fillText(new Date(Date.now()+(+$("sec").value||0)*1000).toLocaleTimeString("fr-FR"),E+34,112);
- x.font="12px system-ui";x.fillText(new Date().toLocaleTimeString("fr-FR"),10,118);
+ x.strokeStyle="#4a8cff55";x.beginPath();x.moveTo(E+22,0);x.lineTo(E+22,H);x.stroke();x.fillStyle="#dfe6f5";S?x.fillRect(E+22,6,18,12):x.fillRect(E+22,50,26,18);
+ x.textAlign="left";x.fillStyle="#8b97b3";x.font=(S?"11px":"15px")+" system-ui";x.fillText(S?"Expiration":"Délai d'expiration",E+(S?30:34),S?30:92);
+ x.fillText(new Date(Date.now()+(+$("sec").value||0)*1000).toLocaleTimeString("fr-FR"),E+(S?30:34),S?43:112);
+ x.font=(S?"10px":"12px")+" system-ui";x.fillText(new Date().toLocaleTimeString("fr-FR"),10,S?56:118);
  x.fillStyle="#2a6fd6";x.beginPath();x.roundRect(W-80,ly-13,78,26,5);x.fill();x.fillStyle="#fff";x.font="bold 13px system-ui";x.textAlign="center";x.fillText(l.toFixed(dp(l)),W-41,ly+5);
  x.fillStyle="#1fa0ff";x.beginPath();x.arc(E,ly,6,0,7);x.fill();
  if(live&&!fresh(P[cur])){x.fillStyle="#ffffffcc";x.font="bold 16px system-ui";x.textAlign="center";x.fillText("Marché fermé : aucune cotation",E/2,H/2)}
@@ -123,7 +122,7 @@ function autoLock(){trades.forEach(t=>{if(!t.open||t.lk)return;
  else if(n<=0)t.pk=0;else if(n>pk)t.pk=n})}
 function render(){$("bal").textContent=live&&!L.balOk?"…":money(bal)+(live?" "+L.cur:"");const op=trades.filter(t=>t.open),sb=$("stop");sb.disabled=!op.length;
  if(op.length){const n=op.reduce((s,t)=>s+cashNet(t),0);sb.textContent="⏹ Stop : "+(n>=0?"gain +":"perte -")+"$"+Math.abs(n).toFixed(2)}else sb.textContent="⏹ Stop (aucun trade en cours)";
- $("hist").innerHTML=trades.slice().reverse().slice(0,8).map(t=>{const n=t.net!==undefined?t.net:t.win?t.amt*PAY:-t.amt;return`<div><span>${P[t.i].n} · ${t.dir} · ${t.sec}s · $${t.amt}</span><span class="${t.open?"":t.win?"w":"l"}">${t.open?Math.max(0,Math.ceil((t.end-Date.now())/1000))+"s…":(n>=0?"+":"-")+"$"+Math.abs(n).toFixed(2)}</span></div>`}).join("")}
+ $("hist").innerHTML=trades.slice().reverse().slice(0,2).map(t=>{const n=t.net!==undefined?t.net:t.win?t.amt*PAY:-t.amt;return`<div><span>${P[t.i].n} · ${t.dir} · ${t.sec}s · $${t.amt}</span><span class="${t.open?"":t.win?"w":"l"}">${t.open?Math.max(0,Math.ceil((t.end-Date.now())/1000))+"s…":(n>=0?"+":"-")+"$"+Math.abs(n).toFixed(2)}</span></div>`}).join("")}
 function trade(dir){const amt=+$("amt").value,sec=Math.round(+$("sec").value),i=cur;
  if(live)return liveTrade(dir,i,amt,sec);
  if(!(amt>0)||amt>bal||!(sec>=5))return alert("Vérifiez le montant (≤ solde) et le temps (≥ 5 s).");
