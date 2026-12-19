@@ -234,11 +234,11 @@ function seed(i){S.prices=[];S.digits=[];var p=1000+Math.random()*5000;for(var k
 function money(v){return (v<0?"-":"")+"$"+Math.abs(v).toFixed(2)}
 
 function buildDigits(){var h="";for(var i=0;i<10;i++)h+='<div class="ai-d" id="d'+i+'">'+i+'<small id="dp'+i+'">0%</small></div>';$("digits").innerHTML=h}
-function drawDigits(){var c=Array(10).fill(0),n=S.digits.length,mx=0,mn=1e9;
+function drawDigits(){if(document.hidden)return;var c=Array(10).fill(0),n=S.digits.length,mx=0,mn=1e9;
   S.digits.forEach(function(d){c[d]++});
   c.forEach(function(v){mx=Math.max(mx,v);mn=Math.min(mn,v)});
   for(var i=0;i<10;i++){var e=$("d"+i);e.className="ai-d"+(c[i]===mx?" hi":"")+(c[i]===mn?" lo":"")+(i===S.digits[n-1]?" cur"+(S.res?" "+S.res:""):"");$("dp"+i).textContent=(c[i]/n*100).toFixed(1)+"%"}}
-function drawChart(){var w=cv.clientWidth,h=cv.clientHeight,r=window.devicePixelRatio||1;
+function drawChart(){if(document.hidden)return;var w=cv.clientWidth,h=cv.clientHeight,r=window.devicePixelRatio||1;
   if(cv.width!==w*r){cv.width=w*r;cv.height=h*r}
   ctx.setTransform(r,0,0,r,0,0);ctx.clearRect(0,0,w,h);
   var d=S.prices.slice(-60),mn=Math.min.apply(0,d),mx=Math.max.apply(0,d),pad=24,rg=(mx-mn)||1;
@@ -383,7 +383,7 @@ function liveContract(m){var c=m.proposal_open_contract;if(!c||c.contract_id!==L
   if(!S.running)return;
   if(S.pnl>=S.tp)return finish(true);
   if(S.pnl<=-S.sl)return finish(false);
-  setTimeout(liveCycle,300)}
+  setTimeout(liveCycle,50)}
 function setBadge(){var b=$("connBtn");b.className="ai-demo"+(S.live?(L.type==="real"?" real":" demoon"):"");
   $("modeTxt").textContent=S.live?(L.type==="real"?"RÉEL · ":"DÉMO · ")+L.acc:"Simulation"}
 function goSim(){try{if(L.ws)L.ws.close()}catch(e){}L.ws=null;L.busy=false;L.open=null;TOK="";
@@ -444,7 +444,8 @@ function autoConnect(){
   if($("cTok").value&&$("cApp").value&&document.querySelector("input[name=ctype]:checked").value==="demo")connect();
 }
 autoConnect();
-document.addEventListener("visibilitychange",function(){if(!document.hidden)autoConnect()});
+document.addEventListener("visibilitychange",function(){if(document.hidden)return;if(S.live&&(!L.ws||L.ws.readyState!==1))goSim();autoConnect();drawChart();drawDigits()});
+setInterval(function(){if(S.live)send({ping:1})},30000);
 })();
 </script>
 </body>
