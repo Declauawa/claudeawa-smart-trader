@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-<meta charset="UTF-8">
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>CLAUDEAWA SMART Trader</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
@@ -61,12 +61,12 @@ nav button.active .eye{fill:#c88a10}
 #awaBtn{position:fixed;top:calc(env(safe-area-inset-top) + 12px);right:12px;width:46px;height:46px;border-radius:50%;padding:0;z-index:9000;
   background:linear-gradient(135deg,#4f8cff,#1d4ed8);color:#fff;border:2px solid #cfe0ff;font-size:15px;font-weight:bold;
   box-shadow:0 4px 12px rgba(29,78,216,.55);touch-action:none;user-select:none;-webkit-user-select:none}
-/* ===== Fenêtre des robots (Awa AI + Pro AI) ===== */
+/* ===== Fenêtre des robots (Awa AI + Pro AI + Claude AI) ===== */
 #awaOv{display:none;position:fixed;inset:0;z-index:9999;background:#0b0f17;flex-direction:column;padding-top:env(safe-area-inset-top)}
 #awaOv .awabar{display:flex;align-items:center;gap:8px;padding:8px 12px;background:#3a2a08}
-#awaOv .awatab{border:2px solid #b8860b;border-radius:12px;background:#fffaf0;color:#6b4500;font-weight:700;font-size:16px;padding:8px 16px}
+#awaOv .awatab{border:2px solid #b8860b;border-radius:12px;background:#fffaf0;color:#6b4500;font-weight:700;font-size:15px;padding:8px 12px}
 #awaOv .awatab.on{background:#b8860b;color:#fff}
-#awaOv .awaclose{margin-left:auto;background:#fffaf0;color:#333;border:0;border-radius:12px;padding:8px 16px;font-size:16px;font-weight:700}
+#awaOv .awaclose{margin-left:auto;background:#fffaf0;color:#333;border:0;border-radius:12px;padding:8px 14px;font-size:16px;font-weight:700}
 #awaOv iframe{flex:1;width:100%;border:0;display:none}
 #awaOv iframe.on{display:block}
 </style>
@@ -165,10 +165,12 @@ nav button.active .eye{fill:#c88a10}
   <div class="awabar">
     <button class="awatab on" type="button" data-f="awaFrame" data-src="ai.html">Awa AI</button>
     <button class="awatab" type="button" data-f="proFrame" data-src="pro-ai-deriv.html">Pro AI</button>
+    <button class="awatab" type="button" data-f="claudeFrame" data-src="claude-ai.html">Claude AI</button>
     <button class="awaclose" type="button" id="awaClose">✕ Fermer</button>
   </div>
   <iframe id="awaFrame" class="on" title="Awa AI"></iframe>
   <iframe id="proFrame" title="Pro AI"></iframe>
+  <iframe id="claudeFrame" title="Claude AI"></iframe>
 </div>
 
 <script>
@@ -216,7 +218,7 @@ document.querySelectorAll('nav button[data-p]').forEach(b=>{
   };
 });
 
-/* ===== Rond AI : ouvre les robots (onglets Awa AI et Pro AI), déplaçable ===== */
+/* ===== Rond AI : ouvre les robots (onglets Awa AI, Pro AI et Claude AI), déplaçable ===== */
 function choisirOnglet(btn){
   document.querySelectorAll('#awaOv .awatab').forEach(x=>x.classList.toggle('on',x===btn));
   document.querySelectorAll('#awaOv iframe').forEach(f=>f.classList.toggle('on',f.id===btn.dataset.f));
@@ -249,7 +251,7 @@ $('awaClose').onclick=()=>{$('awaOv').style.display='none';};
   b.addEventListener('pointercancel',()=>{drag=false;});
 })();
 
-/* ===== Identifiants Deriv : saisis une seule fois, partagés par l'app et les deux bots ===== */
+/* ===== Identifiants Deriv : saisis une seule fois, partagés par l'app et les trois bots ===== */
 const KEY='dash_demo';
 function creds(){
   try{return JSON.parse(localStorage.getItem(KEY)||localStorage.getItem('pai_cred')||'null')}catch(e){return null}
