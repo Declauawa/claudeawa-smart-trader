@@ -112,9 +112,15 @@ function lab(){P.forEach((p,i)=>{const o=$("pair").options[i],t=p.n+(fresh(p)?""
 function money(v){return v.toLocaleString("fr-FR",{minimumFractionDigits:2,maximumFractionDigits:2})}
 function upd(){const a=+$("amt").value||0;$("pay").textContent="$"+(a*(1+PAY)).toFixed(2);$("prof").textContent="+$"+(a*PAY).toFixed(2)}
 function note(t){const r=$("res");r.style.display="block";r.innerHTML=t}
-function cashNet(t){if(t.cid)return t.lp||0;const p=P[t.i].p,w=t.dir=="ACHAT"?p>t.entry:p<t.entry;return w?t.amt*PAY*.5:-t.amt*.5}
+function cashNet(t){if(t.cid)return t.lp||0;const d=(t.dir=="ACHAT"?1:-1)*(P[t.i].p-t.entry),u=t.entry*0.00036;return Math.max(-t.amt,Math.min(t.amt*PAY,d/u*t.amt*0.1))}
 function stopAll(){trades.forEach(t=>{if(!t.open)return;if(t.cid){send({sell:t.cid,price:0});return}
  const n=cashNet(t);t.open=false;t.net=n;t.win=n>0;bal+=t.amt+n});render();draw()}
+function autoLock(){trades.forEach(t=>{if(!t.open||t.lk)return;
+ const n=cashNet(t),pk=t.pk||0;
+ if(n>0&&pk>0&&n<pk-1e-9){t.lk=1;
+  if(t.cid){send({sell:t.cid,price:0},m=>{if(m.error){t.lk=0;note("Vente automatique refusée par Deriv : "+m.error.message)}})}
+  else{t.open=false;t.net=n;t.win=true;bal+=t.amt+n}}
+ else if(n<=0)t.pk=0;else if(n>pk)t.pk=n})}
 function render(){$("bal").textContent=live&&!L.balOk?"…":money(bal)+(live?" "+L.cur:"");const op=trades.filter(t=>t.open),sb=$("stop");sb.disabled=!op.length;
  if(op.length){const n=op.reduce((s,t)=>s+cashNet(t),0);sb.textContent="⏹ Stop : "+(n>=0?"gain +":"perte -")+"$"+Math.abs(n).toFixed(2)}else sb.textContent="⏹ Stop (aucun trade en cours)";
  $("hist").innerHTML=trades.slice().reverse().slice(0,8).map(t=>{const n=t.net!==undefined?t.net:t.win?t.amt*PAY:-t.amt;return`<div><span>${P[t.i].n} · ${t.dir} · ${t.sec}s · $${t.amt}</span><span class="${t.open?"":t.win?"w":"l"}">${t.open?Math.max(0,Math.ceil((t.end-Date.now())/1000))+"s…":(n>=0?"+":"-")+"$"+Math.abs(n).toFixed(2)}</span></div>`}).join("")}
@@ -150,7 +156,7 @@ function onMsg(ev){let m;try{m=JSON.parse(ev.data)}catch(e){return}
  if(m.msg_type==="tick"&&m.tick){const p=P.find(q=>q.sym===m.tick.symbol);if(p){p.lt=Date.now();p.p=+m.tick.quote;p.h.push(p.p);if(p.h.length>150)p.h.shift()}}
  else if(m.msg_type==="balance"&&m.balance){L.cur=m.balance.currency||L.cur;bal=+m.balance.balance;L.balOk=true;$("bs").textContent=badge()}
  else if(m.msg_type==="proposal_open_contract"&&m.proposal_open_contract){const c=m.proposal_open_contract,t=trades.find(x=>x.cid===c.contract_id);
-  if(t){t.lp=+c.profit;if(c.is_sold){t.open=false;t.net=+c.profit;t.win=t.net>0;if(m.subscription&&m.subscription.id)send({forget:m.subscription.id})}}}}
+  if(t){t.lp=+c.profit;if(!c.is_sold)autoLock();if(c.is_sold){t.open=false;t.net=+c.profit;t.win=t.net>0;if(m.subscription&&m.subscription.id)send({forget:m.subscription.id})}}}}
 function badge(){return live?(L.type==="real"?"RÉEL · ":"DÉMO · ")+L.acc+" · "+L.cur:"Simulation · USD"}
 function setBadge(){$("bs").textContent=badge();$("bs").className=live?(L.type==="real"?"rl":"dm"):"";$("wal").className="wal"+(live&&L.type==="real"?" real":"")}
 function liveInit(){send({forget_all:"ticks"});P.forEach((p,i)=>send({ticks_history:SYMS[i],count:150,end:"latest",style:"ticks"},m=>{
@@ -189,7 +195,7 @@ $("scan").onclick=scan;$("stop").onclick=stopAll;$("buy").onclick=()=>trade("ACH
 $("pair").onchange=e=>{cur=+e.target.value;setIc();$("res").style.display="none";draw()};$("amt").oninput=upd;$("sec").oninput=draw;
 setInterval(()=>{const now=Date.now();
  if(!live){P.forEach(step);trades.forEach(t=>{if(t.open&&now>=t.end){t.open=false;const p=P[t.i].p;t.win=t.dir=="ACHAT"?p>t.entry:p<t.entry;if(t.win)bal+=t.amt*(1+PAY);else if(p===t.entry)bal+=t.amt}})}
- draw();render();lab()},500);
+ autoLock();draw();render();lab()},500);
 setInterval(()=>{if(live)send({ping:1})},30000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&live&&(!L.ws||L.ws.readyState!==1))goSim("Connexion perdue : retour en simulation.");if(!document.hidden)autoConnect()});
 function autoConnect(){if(!live&&!connecting&&$("cTok").value&&$("cApp").value&&document.querySelector("input[name=ct]:checked").value==="demo")connect()}
